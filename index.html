@@ -627,15 +627,19 @@ function check(tid,date,p,lessonId){
  return{ok:true,load:s.size-1};
 }
 function missingOf(tid,{month,before,except}={}){let n=0;for(const a of S.absences){if(a.status!=='approved'||a.tid!==tid||a.id===except)continue;if(month&&!a.date.startsWith(month))continue;if(before&&a.date>before)continue;for(const l of a.lessons)if(l.first==='unassigned')n++}return n}
+/* «إضافي» المكتسب: تغطية حصص اعتُمدت غير موزعة */
+function extraOf(tid,{before,except}={}){let n=0;for(const a of S.absences){if(a.status!=='approved'||a.id===except)continue;if(before&&a.date>before)continue;for(const l of a.lessons)if(l.sub===tid&&isExtra(l))n++}return n}
+/* الرصيد المتبقي = المفقود − الإضافي (لا يقل عن صفر) */
+function balOf(tid,o={}){return Math.max(0,missingOf(tid,o)-extraOf(tid,o))}
 function coverOf(tid,month){let n=0;for(const a of live()){if(month&&!a.date.startsWith(month))continue;for(const l of a.lessons)if(l.sub===tid)n++}return n}
 function rank(a,l){
  const ok=[],no=[];const month=a.date.slice(0,7);const hasTT=new Set(verFor(a.date).entries.map(e=>e[0]));
  for(const t of S.teachers){if(t.id===a.tid||t.deleted)continue;const c=check(t.id,a.date,l.p,l.id);
   if(!c.ok){if(!t.archived)no.push({t,r:c.r});continue}
-  const miss=missingOf(t.id,{before:a.date,except:a.id}),cov=coverOf(t.id,month);
+  const miss=balOf(t.id,{before:a.date,except:a.id}),cov=coverOf(t.id,month);
   ok.push({t,miss,cov,load:c.load,pri:miss>0,tt:hasTT.has(t.id)})}
  ok.sort((x,y)=>(y.pri-x.pri)||(x.pri&&y.pri?((y.miss-x.miss)||(x.cov-y.cov)):((y.tt-x.tt)||(x.cov-y.cov)))||(x.load-y.load)||x.t.name.localeCompare(y.t.name,'ar'));
- ok.forEach(o=>o.why=(o.pri?'أولوية: سبق غيابها برصيد مفقود '+o.miss+' · ':'')+(o.tt?'':'لا يوجد لها جدول حصص · ')+'احتياطي الشهر: '+o.cov+' · حصصها اليوم: '+o.load);
+ ok.forEach(o=>o.why=(o.pri?'أولوية: رصيد مفقود متبقٍّ '+o.miss+' · ':'')+(o.tt?'':'لا يوجد لها جدول حصص · ')+'احتياطي الشهر: '+o.cov+' · حصصها اليوم: '+o.load);
  return{ok,no};
 }
 function noSubReason(no){const c={};for(const x of no){const k=/غائبة/.test(x.r)?'غائبات':/أساسية/.test(x.r)?'لديهن حصة أساسية':/الحصة نفسها/.test(x.r)?'مكلّفات بالموعد نفسه':/متتالية/.test(x.r)?'ستصبح لهن 3 حصص متتالية':'غير متاحات';c[k]=(c[k]||0)+1}
@@ -663,7 +667,7 @@ function monthStats(month){
  let as=0,un=0;const spec={};
  for(const a of abs){const p=P(a.tid);p.days.add(a.date);const sp=T(a.tid)?.spec||'غير محدد';spec[sp]=spec[sp]||new Set();spec[sp].add(a.tid+a.date);
   for(const l of a.lessons){p.lessons++;if(l.sub){as++;const q=P(l.sub);q.cov++;if(isExtra(l))q.extra++}else un++;if(l.first==='unassigned')p.miss++}}
- const rows=Object.entries(per).map(([id,v])=>({id,name:tName(id),spec:T(id)?.spec||'',days:v.days.size,miss:v.miss,extra:v.extra,cov:v.cov,lessons:v.lessons}));
+ const rows=Object.entries(per).map(([id,v])=>({id,name:tName(id),spec:T(id)?.spec||'',days:v.days.size,miss:v.miss,extra:v.extra,cov:v.cov,lessons:v.lessons,bal:balOf(id,{before:month+'-31'})}));
  const end=month+'-31';
  const absentIds=new Set(abs.map(a=>a.tid));
  const never=S.teachers.filter(t=>!t.deleted&&(!t.archived||(t.archivedAt||'')>=month+'-01')&&!absentIds.has(t.id));
@@ -1191,7 +1195,7 @@ function vStats(){
  <h2 class="sec-h">أكثر التخصصات غيابًا</h2><div class="card">${m.spec.length?m.spec.map(s=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:38%">${esc(s.k)}</span><div style="flex:1"><div class="bar" style="width:${s.n/maxS*100}%"></div></div><b style="width:3em;text-align:end">${s.n}</b></div>`).join('')+'<p class="small muted">العدد: أيام غياب (معلمة × يوم).</p>':'<p class="muted">لا توجد بيانات.</p>'}</div>
  ${admin()?`<div class="grid g2" style="margin-top:16px">${top('الأكثر غيابًا','topDays','يوم غياب')}${top('الأكثر تكليفًا بالاحتياطي','topCov','حصة احتياط')}${top('الأعلى في نقاط «مفقود»','topMiss','نقطة')}${top('الأعلى في نقاط «إضافي»','topExtra','نقطة')}</div>
  <h2 class="sec-h">المعلمات اللاتي لم يتغيبن خلال الشهر <span class="chip c-ok">${m.never.length} معلمة</span></h2>${nameCards(m.never,'never')}
- <h2 class="sec-h">الجدول التفصيلي</h2><div class="card scroll"><table class="stack"><thead><tr><th>المعلمة</th><th>التخصص</th><th>أيام الغياب</th><th>الحصص المتأثرة</th><th>مفقود</th><th>احتياط غطّته</th><th>إضافي</th></tr></thead><tbody>${m.rows.sort((a,b)=>b.days-a.days||b.cov-a.cov).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.days}</td><td>${r.lessons}</td><td>${r.miss}</td><td>${r.cov}</td><td>${r.extra}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا توجد بيانات</td></tr>'}</tbody></table></div>`:'<p class="card small">وضع الزائر يعرض المؤشرات المجمّعة فقط. الأسماء والتفاصيل متاحة لحساب المشرف.</p>'}`;
+ <h2 class="sec-h">الجدول التفصيلي</h2><div class="card scroll"><table class="stack"><thead><tr><th>المعلمة</th><th>التخصص</th><th>أيام الغياب</th><th>الحصص المتأثرة</th><th>مفقود</th><th>احتياط غطّته</th><th>إضافي</th><th title="المفقود − الإضافي منذ بداية السنة حتى نهاية الشهر">الرصيد المتبقي</th></tr></thead><tbody>${m.rows.sort((a,b)=>b.days-a.days||b.cov-a.cov).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.days}</td><td>${r.lessons}</td><td>${r.miss}</td><td>${r.cov}</td><td>${r.extra}</td><td><b>${r.bal}</b></td></tr>`).join('')||'<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>'}</tbody></table></div>`:'<p class="card small">وضع الزائر يعرض المؤشرات المجمّعة فقط. الأسماء والتفاصيل متاحة لحساب المشرف.</p>'}`;
 }
 function book(sheets){const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};for(const n in sheets){const ws=XLSX.utils.aoa_to_sheet(sheets[n]);ws['!cols']=sheets[n][0].map((_,i)=>({wch:i===0?34:18}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))}return XLSX.write(wb,{type:'array',bookType:'xlsx'})}
 async function dl(data,filename,type){try{const d=await window.claude?.use?.('downloads');if(!d)throw 0;await d.save({filename,data:new Blob([data],{type:type||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('جاهز للتنزيل: '+filename)}catch(e){toast('التنزيل غير متاح في هذا العرض',1)}}
@@ -1201,7 +1205,7 @@ B.stats=()=>{
  $('#xl')&&($('#xl').onclick=()=>{const m=monthStats(SM),mn=MONTHS[+SM.slice(5)-1]+' 2027';const L=(x)=>x?x.list.map(r=>[r.name,r.spec,x.v]):[['لا توجد بيانات']];
   dl(book({'الملخص':[['مدرسة صومرة للتعليم الأساسي — تقرير غياب المعلمات وتوزيع الاحتياطي'],['الشهر',mn],['إجمالي سجلات الغياب',m.abs.length],['المعلمات الغائبات',m.teachersAbsent],['الحصص الموزعة',m.as],['الحصص غير الموزعة',m.un],[],['أكثر التخصصات غيابًا','أيام الغياب'],...m.spec.map(s=>[s.k,s.n])],
    'الأكثر غيابًا':[['المعلمة','التخصص','أيام الغياب'],...L(m.topDays)],'الأكثر تكليفًا':[['المعلمة','التخصص','حصص الاحتياط'],...L(m.topCov)],'الأعلى مفقود':[['المعلمة','التخصص','نقاط مفقود'],...L(m.topMiss)],'الأعلى إضافي':[['المعلمة','التخصص','نقاط إضافي'],...L(m.topExtra)],
-   'لم يتغيبن':[['المعلمة','التخصص'],...m.never.map(t=>[t.name,t.spec])],'التفصيل':[['المعلمة','التخصص','أيام الغياب','الحصص المتأثرة','مفقود','احتياط','إضافي'],...m.rows.map(r=>[r.name,r.spec,r.days,r.lessons,r.miss,r.cov,r.extra])],
+   'لم يتغيبن':[['المعلمة','التخصص'],...m.never.map(t=>[t.name,t.spec])],'التفصيل':[['المعلمة','التخصص','أيام الغياب','الحصص المتأثرة','مفقود','احتياط','إضافي','الرصيد المتبقي'],...m.rows.map(r=>[r.name,r.spec,r.days,r.lessons,r.miss,r.cov,r.extra,r.bal])],
    'سجل الغياب':[['التاريخ','المعلمة','النوع','الحصة','الصف','المادة','البديلة','حالة الاعتماد الأول','النقطة'],...m.abs.flatMap(a=>a.lessons.map(l=>[a.date,tName(a.tid),a.type,l.p,cls(l.g,l.c),l.s,l.sub?tName(l.sub):'—',l.first==='unassigned'?'غير موزعة':'موزعة',l.first==='unassigned'?(l.sub?'مفقود للغائبة + إضافي للبديلة':'مفقود للغائبة'):'']))]}),'تقرير_صومرة_'+SM+'.xlsx')});
 };
 
@@ -1407,7 +1411,14 @@ function runTests(){
   const ax=mk(X,'2027-01-10',[1,2]);approveAbs(ax);const ay=mk(Y,'2027-01-11',[1]);approveAbs(ay);
   let rk=rank(Z,Z.lessons[0]).ok;
   ok('الأولوية لمن سبق غيابها برصيد مفقود، والأعلى رصيدًا أولًا (2 قبل 1)',rk[0].t.id===X&&rk[1].t.id===Y&&rk[0].pri&&rk[1].pri);
-  ok('سبب الترشيح يظهر للمشرف',/أولوية: سبق غيابها برصيد مفقود 2/.test(rk[0].why));
+  ok('سبب الترشيح يظهر للمشرف',/أولوية: رصيد مفقود متبقٍّ 2/.test(rk[0].why));
+  { const K=mk(Object.keys(byT0).find(k=>![T3,X,Y].includes(k)),'2027-01-12',[]);K.lessons.push({id:uid('l'),p:1,s:'x',g:5,c:'1',sub:null,first:null,log:[]});approveAbs(K);
+    K.lessons[0].sub=X;
+    ok('«الإضافي» يُخصم من «المفقود»: 2 مفقود − 1 إضافي = رصيد 1',balOf(X,{before:'2027-01-24'})===1&&missingOf(X)===2);
+    rk=rank(Z,Z.lessons[0]).ok;ok('بعد الخصم يتساوى الرصيدان فيُقدَّم الأقل احتياطيًا',rk[0].t.id===Y);
+    K.lessons.push({id:uid('l'),p:2,s:'x',g:5,c:'1',sub:X,first:'unassigned',log:[]},{id:uid('l'),p:3,s:'x',g:5,c:'1',sub:X,first:'unassigned',log:[]});
+    ok('الرصيد لا ينزل عن صفر، ومن صار رصيدها صفرًا تخرج من الأولوية',balOf(X,{before:'2027-01-24'})===0&&!rank(Z,Z.lessons[0]).ok.find(o=>o.t.id===X).pri);
+    S.absences=S.absences.filter(a=>a!==K); }
   ay.lessons.push({id:uid('l'),p:2,s:'x',g:5,c:'1',sub:null,first:null,log:[]});approveAbs(ay);
   const W=mk(Object.keys(byT0).find(k=>![T3,X,Y].includes(k)),'2027-01-31',[]);const q=[1,2,3,4,5,6,7,8].find(p=>check(X,'2027-01-31',p,'zz').ok);
   W.lessons.push({id:uid('l'),p:q,s:'x',g:5,c:'1',sub:null,first:null,log:[]});setSubLocal(W.id,W.lessons[0].id,X);

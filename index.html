@@ -634,10 +634,12 @@ function rank(a,l){
   if(!c.ok){if(!t.archived)no.push({t,r:c.r});continue}
   const miss=missingOf(t.id,{before:a.date,except:a.id}),cov=coverOf(t.id,month);
   ok.push({t,miss,cov,load:c.load,pri:miss>0,tt:hasTT.has(t.id)})}
- ok.sort((x,y)=>(y.pri-x.pri)||(y.miss-x.miss)||(y.tt-x.tt)||(x.cov-y.cov)||(x.load-y.load)||x.t.name.localeCompare(y.t.name,'ar'));
+ ok.sort((x,y)=>(y.pri-x.pri)||(x.pri&&y.pri?((y.miss-x.miss)||(x.cov-y.cov)):((y.tt-x.tt)||(x.cov-y.cov)))||(x.load-y.load)||x.t.name.localeCompare(y.t.name,'ar'));
  ok.forEach(o=>o.why=(o.pri?'أولوية: سبق غيابها برصيد مفقود '+o.miss+' · ':'')+(o.tt?'':'لا يوجد لها جدول حصص · ')+'احتياطي الشهر: '+o.cov+' · حصصها اليوم: '+o.load);
  return{ok,no};
 }
+function noSubReason(no){const c={};for(const x of no){const k=/غائبة/.test(x.r)?'غائبات':/أساسية/.test(x.r)?'لديهن حصة أساسية':/الحصة نفسها/.test(x.r)?'مكلّفات بالموعد نفسه':/متتالية/.test(x.r)?'ستصبح لهن 3 حصص متتالية':'غير متاحات';c[k]=(c[k]||0)+1}
+ return'تعذّر إيجاد بديلة: '+Object.entries(c).map(([k,n])=>n+' '+k).join('، ')}
 function logL(l,txt){(l.log=l.log||[]).push({at:nowISO(),txt})}
 function approveAbs(a){a.status='approved';a.approvedAt=a.approvedAt||nowISO();for(const l of a.lessons)if(!l.first){l.first=l.sub?'assigned':'unassigned';l.firstSub=l.sub;logL(l,'اعتُمدت '+(l.sub?'موزعة على '+tName(l.sub):'غير موزعة (نقطة مفقود للغائبة)'))}}
 function setSubLocal(aid,lid,tid){
@@ -950,15 +952,16 @@ function assignDlg(aid,lid){
  o.querySelectorAll('#cl [data-t]').forEach(b=>b.onclick=async()=>{b.disabled=true;const err=await setSub(aid,lid,b.dataset.t);if(err){toast(err,1);b.disabled=false;return}close();flashId=lid;if(!absOn(S.workDate).some(a=>a.lessons.some(l=>!l.sub)))celebrate('🎉 اكتمل توزيع حصص اليوم');else toast('تم التكليف');render()});
  o.querySelector('#unA')&&(o.querySelector('#unA').onclick=async()=>{if(await ask('إلغاء تكليف '+tName(l.sub)+'؟ تعود الحصة «غير موزعة» وتُزال نقطة البديلة.','إلغاء التكليف',1)){const err=await setSub(aid,lid,null);if(err)return toast(err,1);toast('أُلغي التكليف');render()}});
 }
+/* توزيع مقترح متسلسل: يُحسب كل ترشيح مع احتساب الترشيحات السابقة دون حفظ */
+function planSuggest(date){const snap=JSON.stringify(S.absences);const plan=[];
+ const L=absOn(date).flatMap(a=>a.lessons.filter(l=>!l.sub).map(l=>({a,l}))).sort((x,y)=>x.l.p-y.l.p);
+ for(const {a,l} of L){const {ok,no}=rank(a,l);const pick=ok[0];plan.push({aid:a.id,lid:l.id,p:l.p,lab:cls(l.g,l.c)+' · '+l.s,abs:tName(a.tid),opts:ok.slice(0,8),pick:pick?.t.id||'',why:pick?'':noSubReason(no)});if(pick)l.sub=pick.t.id}
+ S.absences=JSON.parse(snap);return plan}
 function suggestDlg(){
- /* توزيع مقترح متسلسل: يُحسب كل ترشيح مع احتساب الترشيحات السابقة دون حفظ */
- const snap=JSON.stringify(S.absences);const plan=[];
- const L=absOn(S.workDate).flatMap(a=>a.lessons.filter(l=>!l.sub).map(l=>({a,l}))).sort((x,y)=>x.l.p-y.l.p);
- for(const {a,l} of L){const {ok}=rank(a,l);const pick=ok[0];plan.push({aid:a.id,lid:l.id,p:l.p,lab:cls(l.g,l.c)+' · '+l.s,abs:tName(a.tid),opts:ok.slice(0,8),pick:pick?.t.id||''});if(pick)l.sub=pick.t.id}
- S.absences=JSON.parse(snap);
+ const plan=planSuggest(S.workDate);
  const o=modal(`<h3>اقتراح التوزيع · ${fmtD(S.workDate)}</h3><p class="muted small">راجعي الترشيحات وعدّليها ثم اعتمديها. يُعاد التحقق من كل تكليف عند الحفظ.</p>
  <table class="stack"><thead><tr><th></th><th>الحصة</th><th>الحصة المتأثرة</th><th>البديلة المقترحة وسبب الترشيح</th></tr></thead><tbody>${plan.map((x,i)=>`<tr><td><input type="checkbox" class="pk" data-i="${i}" ${x.pick?'checked':'disabled'} style="width:22px;min-height:22px"></td><td><b>${x.p}</b></td><td>${esc(x.lab)}<div class="small muted">بدل ${esc(x.abs)}</div></td>
- <td>${x.opts.length?`<select class="ps" data-i="${i}">${x.opts.map(c=>`<option value="${c.t.id}" ${c.t.id===x.pick?'selected':''}>${esc(c.t.name)}</option>`).join('')}</select><div class="small muted">${esc(x.opts[0].why)}</div>`:'<span class="chip c-bad">تعذّر إيجاد بديلة: لا توجد معلمة متاحة دون تعارض أو ثلاث حصص متتالية</span>'}</td></tr>`).join('')}</tbody></table>
+ <td>${x.opts.length?`<select class="ps" data-i="${i}">${x.opts.map(c=>`<option value="${c.t.id}" ${c.t.id===x.pick?'selected':''}>${esc(c.t.name)}</option>`).join('')}</select><div class="small muted">${esc(x.opts[0].why)}</div>`:`<span class="chip c-bad" style="white-space:normal">${esc(x.why)}</span>`}</td></tr>`).join('')}</tbody></table>
  <div class="row" style="margin-top:14px"><button class="btn" id="apS">اعتماد المحدد</button><button class="btn ghost" id="cl0">إغلاق</button></div>`,1);
  o.querySelector('#cl0').onclick=close;
  o.querySelector('#apS').onclick=async e=>{e.currentTarget.disabled=true;let n=0;const errs=[];
@@ -1382,7 +1385,48 @@ function runTests(){
   const C=mk(Object.keys(byT).find(k=>![absId,s1,B2.tid].includes(k)),date,[]);C.lessons.push({id:uid('l'),p:A.lessons[0].p,s:'x',g:5,c:'1',sub:null,first:null,log:[]});
   ok('منع تكليف البديلة نفسها في الحصة نفسها مرتين',setSubLocal(C.id,C.lessons[0].id,s1)!==null);
   A.status='cancelled';ok('إلغاء السجل يزيل نقاطه من الإحصائيات',missingOf(absId)===0&&monthStats('2027-01').abs.length===0);
-  const D=mk(absId,'2027-12-05',[3]);approveAbs(D);ok('الإحصائيات تُحسب بحسب شهر التاريخ (ديسمبر لا يدخل في يناير)',monthStats('2027-12').abs.length===1&&monthStats('2027-01').abs.length===0);
+  const D=mk(absId,'2027-12-05',[3]);approveAbs(D);
+  /* ---- فحص موسّع لشروط التوزيع ---- */
+  const __keep=JSON.stringify(S.absences);S.absences=[];
+  const vv=verFor('2027-01-17'),sun=e=>e[1]===0,byT0={};vv.entries.filter(sun).forEach(e=>(byT0[e[0]]=byT0[e[0]]||[]).push(e[2]));
+  const T3=Object.keys(byT0).find(k=>byT0[k].length>=3);const P3=byT0[T3].sort((a,b)=>a-b).slice(0,3);
+  const M=mk(T3,'2027-01-17',P3);approveAbs(M);
+  ok('كل حصة اعتُمدت بلا بديلة = نقطة «مفقود» مستقلة (3 حصص ← 3 نقاط)',missingOf(T3)===3);
+  const sA=rank(M,M.lessons[0]).ok[0].t.id;setSubLocal(M.id,M.lessons[0].id,sA);
+  ok('تغطية لاحقة لحصة من السجل نفسه: «مفقود» يبقى 3 و«إضافي» واحد',missingOf(T3)===3&&monthStats('2027-01').rows.find(r=>r.id===sA).extra===1);
+  const Dft=mk(Object.keys(byT0).find(k=>k!==T3&&k!==sA),'2027-01-17',[8]);
+  ok('المسودة خارج الأرصدة: لا «مفقود» ولا سجل في الإحصائيات',missingOf(Dft.tid)===0&&monthStats('2027-01').abs.length===1);
+  ok('المعلمة الغائبة (ولو بمسودة) مستبعدة من الترشيح في يومها',/غائبة/.test(check(Dft.tid,'2027-01-17',1,'zz').r||''));
+  const arch=S.teachers.find(t=>!t.deleted&&!t.archived&&t.id!==T3&&t.id!==sA&&t.id!==Dft.tid);arch.archived=true;
+  ok('المعلمة المؤرشفة مستبعدة',/مؤرشفة/.test(check(arch.id,'2027-01-17',1,'zz').r||''));arch.archived=false;
+  /* أولوية: رصيد مفقود أعلى، ثم الأقل تكليفًا في الشهر */
+  S.absences=[];
+  const Z=mk(T3,'2027-01-24',[]);Z.lessons.push({id:uid('l'),p:5,s:'x',g:5,c:'1',sub:null,first:null,log:[]});
+  const free=S.teachers.filter(t=>!t.deleted&&t.id!==T3&&check(t.id,'2027-01-24',5,Z.lessons[0].id).ok&&vv.entries.some(e=>e[0]===t.id));
+  const [X,Y]=[free[0].id,free[1].id];
+  const ax=mk(X,'2027-01-10',[1,2]);approveAbs(ax);const ay=mk(Y,'2027-01-11',[1]);approveAbs(ay);
+  let rk=rank(Z,Z.lessons[0]).ok;
+  ok('الأولوية لمن سبق غيابها برصيد مفقود، والأعلى رصيدًا أولًا (2 قبل 1)',rk[0].t.id===X&&rk[1].t.id===Y&&rk[0].pri&&rk[1].pri);
+  ok('سبب الترشيح يظهر للمشرف',/أولوية: سبق غيابها برصيد مفقود 2/.test(rk[0].why));
+  ay.lessons.push({id:uid('l'),p:2,s:'x',g:5,c:'1',sub:null,first:null,log:[]});approveAbs(ay);
+  const W=mk(Object.keys(byT0).find(k=>![T3,X,Y].includes(k)),'2027-01-31',[]);const q=[1,2,3,4,5,6,7,8].find(p=>check(X,'2027-01-31',p,'zz').ok);
+  W.lessons.push({id:uid('l'),p:q,s:'x',g:5,c:'1',sub:null,first:null,log:[]});setSubLocal(W.id,W.lessons[0].id,X);
+  rk=rank(Z,Z.lessons[0]).ok;
+  ok('عند تساوي رصيد المفقود: الأقل تكليفًا بالاحتياطي في الشهر أولًا',rk[0].t.id===Y&&rk[1].t.id===X);
+  /* الاقتراح الجماعي: لا ازدواج ولا ثلاث حصص متتالية ولا تكليف لمن لديها حصة */
+  S.absences=[];
+  const many=Object.keys(byT0).filter(k=>byT0[k].length>=4).slice(0,6);many.forEach(k=>{mk(k,'2027-02-07',byT0[k].slice())});
+  const plan=planSuggest('2027-02-07');let applied=0,errs=0;for(const x of plan)if(x.pick){setSubLocal(x.aid,x.lid,x.pick)?errs++:applied++}
+  let bad=0;for(const t of S.teachers){const b=new Set(baseLessons(t.id,'2027-02-07').map(e=>e[2]));const subs=subsOn(t.id,'2027-02-07').map(l=>l.p);
+   if(new Set(subs).size!==subs.length)bad++;if(subs.some(p=>b.has(p)))bad++;const all=new Set([...b,...subs]);for(let k=1;k<=6;k++)if(subs.length&&all.has(k)&&all.has(k+1)&&all.has(k+2)&&[k,k+1,k+2].some(p=>subs.includes(p)))bad++;
+   if(absOn('2027-02-07').some(a=>a.tid===t.id)&&subs.length)bad++}
+  ok('الاقتراح الجماعي ('+plan.length+' حصة): كل الترشيحات تُحفظ دون تعارض',errs===0&&applied>0);
+  ok('بعد التوزيع الجماعي: لا ازدواج، لا تكليف فوق حصة أساسية، لا ثلاث حصص متتالية، لا تكليف لغائبة',bad===0);
+  ok('الحصة التي تعذّر توزيعها تبقى غير موزعة مع سبب واضح',plan.filter(x=>!x.pick).every(x=>/تعذّر إيجاد بديلة/.test(x.why)));
+  /* تغيير بديلة حصة وُزّعت عند الاعتماد: لا «إضافي» لأحد */
+  S.absences=[];const G=mk(T3,'2027-01-17',[P3[0]]);const g1=rank(G,G.lessons[0]).ok[0].t.id;setSubLocal(G.id,G.lessons[0].id,g1);approveAbs(G);
+  const g2=rank(G,G.lessons[0]).ok.find(c=>c.t.id!==g1).t.id;setSubLocal(G.id,G.lessons[0].id,g2);
+  const ms=monthStats('2027-01');ok('حصة موزعة عند الاعتماد ثم تغيّرت بديلتها: تُحسب تغطية للجديدة بلا «إضافي»',ms.rows.every(r=>!r.extra)&&ms.rows.find(r=>r.id===g2).cov===1&&!ms.rows.find(r=>r.id===g1)?.cov&&missingOf(T3)===0);S.absences=JSON.parse(__keep);ok('الإحصائيات تُحسب بحسب شهر التاريخ (ديسمبر لا يدخل في يناير)',monthStats('2027-12').abs.length===1&&monthStats('2027-01').abs.length===0);
  }catch(e){R.push(['خطأ أثناء الاختبار: '+e.message,false])}
  save=_save;S=keep;return R;
 }

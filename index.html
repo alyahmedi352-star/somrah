@@ -238,6 +238,16 @@ body.auth .app{display:block}body.auth main{max-width:none;padding:0}
 .splash .bar{width:200px;height:6px;border-radius:6px;background:#ffffff26;margin:0 auto;overflow:hidden}.splash .bar i{display:block;width:40%;height:100%;border-radius:6px;background:#f6dc95;animation:load 1.2s ease-in-out infinite}
 @keyframes load{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
 @media(max-width:760px){.auth-card{grid-template-columns:1fr}.feats,.ab-date{display:none}.auth-brand{gap:10px}.auth-brand>p{font-size:14.5px}}
+/* شاشة الافتتاح */
+#intro{position:fixed;inset:0;z-index:200;overflow:auto;transition:opacity .5s,transform .5s}#intro.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.tdots{display:flex;gap:6px;flex-wrap:wrap}.tdots button{width:24px;height:24px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer;background:linear-gradient(135deg,var(--c1) 55%,var(--c2) 55%);transition:transform .15s}
+.tdots button:hover{transform:scale(1.15)}.tdots button.on{outline:2px solid #fff;outline-offset:2px}
+.ab-date{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.feats i{background:var(--gdL)!important;color:var(--em)!important}
+.who{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px}.who .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--em2);color:#fff;font-weight:800;flex:none}.who small{display:block;color:var(--mute)}
+.bar.gate{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}.bar.gate i{display:block;width:40%;height:100%;background:var(--gold);border-radius:6px;animation:load 1.2s ease-in-out infinite}
+#goOut{margin-top:10px}
+@media(max-width:760px){.ab-date{display:flex!important}}
 /* شاشة الترحيب عند الفتح */
 #intro{position:fixed;inset:0;z-index:200;transition:opacity .6s,transform .6s}
 #intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -729,7 +739,8 @@ function render(){
  if(CLOUD.on){
   if(!CLOUD.ready){document.body.classList.add('auth');m.innerHTML=vSplash();return}
   if(CLOUD.failed){m.innerHTML=`<div class="card warn" style="margin-top:30px"><h3>تعذّر الاتصال بـ Firebase</h3><p>تحقّقي من الإنترنت ومن إعدادات المشروع في ملف firebase-config.js، ثم أعيدي تحميل الصفحة.</p></div>`;return}
-  if(route==='login'||(!CLOUD.staff&&(!S.settings.visitor||CLOUD.visitorBlocked))){document.body.classList.add('auth');m.innerHTML=vLogin();B.login();return}
+  let seen=false;try{seen=!!sessionStorage.getItem('somrah-intro')}catch(e){}
+  if(route==='login'||(!CLOUD.staff&&(!S.settings.visitor||CLOUD.visitorBlocked||!seen))){document.body.classList.add('auth');m.innerHTML=vLogin();B.login();return}
   if(CLOUD.staff&&CLOUD.empty){m.innerHTML=vSetup();B.setup();return}
  }
  const demo=`<div class="demo">نسخة تجريبية: البيانات محفوظة في هذا المتصفح فقط${storageOK?'':' (الحفظ المحلي غير متاح هنا، ستضيع التغييرات عند إغلاق الصفحة)'}. الأسماء والجداول مستوردة من ملفاتك${S.absences.length?'':'، ولا توجد سجلات غياب حتى تسجّليها'}.</div>`;
@@ -1202,20 +1213,29 @@ function nameCards(list,key){if(!list.length)return'<div class="empty">لا تو
  ${G.length>LIM?`<button class="btn ghost sm" data-nmore="${key}" style="margin-top:10px">${open?'عرض أقل':'عرض كل التخصصات ('+G.length+')'}</button>`:''}</div>`}
 addEventListener('click',e=>{const b=e.target.closest('[data-nmore]');if(b){nameOpen[b.dataset.nmore]=!nameOpen[b.dataset.nmore];render()}});
 
-/* شاشة ترحيب عند فتح التطبيق: تظهر مرة في كل فتح، ثم تنتقل إلى المنصة */
-function introShow(){let done=false;try{if(sessionStorage.getItem('somrah-intro'))return;sessionStorage.setItem('somrah-intro','1')}catch(e){}
- const n=new Date(),h=n.getHours(),fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','ترحيب');
- el.innerHTML=`<div class="auth-bg"><div class="intro-box"><div class="intro-logo">${logoSVG()}</div>
-  <div class="intro-hi">${h<12?'☀ صباح الخير':'☾ مساء الخير'}</div><h1>أستاذة ${esc(S.settings.greetName||'ملاك')}</h1>
-  <p>منصة صومرة لإدارة غياب المعلمات وتوزيع الاحتياطي</p>
-  <div class="intro-date">${WD[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}${HIJ?' · '+HIJ.format(n).replace(/\s*هـ$/,'')+' هـ':''}</div>
-  <div class="bar"><i></i></div><button class="intro-skip" type="button">دخول ←</button></div></div>`;
- document.body.append(el);
- const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),600)};
- el.querySelector('.intro-skip').onclick=end;
- const t0=Date.now(),min=fast?600:2200;
- const tick=()=>{if(done)return;if(Date.now()-t0>=min&&(!CLOUD.on||CLOUD.ready||Date.now()-t0>9000))end();else setTimeout(tick,150)};setTimeout(tick,min)}
+/* شاشة الافتتاح: نفس تصميم شاشة الدخول، تظهر عند كل فتح للمنصة وتتلوّن بالثيم */
+const themeDots=()=>`<div class="tdots" role="group" aria-label="ألوان المنصة">${PALS.map(p=>`<button type="button" data-tpal="${p[0]}" class="${(S.settings.pal||'emerald')===p[0]?'on':''}" title="${p[1]}" aria-label="ثيم ${p[1]}" style="--c1:${p[2]};--c2:${p[3]}"></button>`).join('')}</div>`;
+addEventListener('click',e=>{const b=e.target.closest('[data-tpal]');if(!b)return;S.settings.pal=b.dataset.tpal;save();applyTheme();document.querySelectorAll('.tdots').forEach(w=>w.outerHTML=themeDots())});
+function brandPanel(){const n=new Date(),h=n.getHours();
+ const feats=[[IC.doc,'تسجيل الغياب','حصص المعلمة تظهر من جدولها تلقائيًا'],[IC.swap,'توزيع ذكي للاحتياطي','ترشيح البديلة الأنسب بلا تعارض'],[IC.check,'متابعة وإحصائيات','نقاط ومؤشرات وتقارير شهرية']];
+ return`<aside class="auth-brand"><div class="ab-top">${logoSVG('ab-logo')}<div><b>منصة صومرة</b><small>مدرسة صومرة للتعليم الأساسي (١–١٢)</small></div></div>
+  <h2>${h<12?'صباح الخير':'مساء الخير'}<br><span>أستاذة ${esc(S.settings.greetName||'ملاك')}</span></h2>
+  <p>مساحة واحدة لمتابعة غياب المعلمات وتوزيع حصص الاحتياطي بعدل وسرعة.</p>
+  <ul class="feats">${feats.map(f=>`<li><i>${f[0]}</i><div><b>${f[1]}</b><small>${f[2]}</small></div></li>`).join('')}</ul>
+  <div class="ab-date"><span>${WD[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}${HIJ?' · '+HIJ.format(n).replace(/\s*هـ$/,'')+' هـ':''}</span>${themeDots()}</div></aside>`}
+function introShow(){try{if(sessionStorage.getItem('somrah-intro'))return}catch(e){}
+ if(CLOUD.on&&CLOUD.ready&&!CLOUD.staff)return;            // غير مسجّلة: شاشة الدخول نفسها هي الافتتاح
+ const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','شاشة الافتتاح');document.body.append(el);
+ const paint=()=>{const ready=!CLOUD.on||CLOUD.ready;const who=CLOUD.on&&CLOUD.user?`<div class="who"><span class="av">${esc((CLOUD.user.email||'?').slice(0,1).toUpperCase())}</span><div><b dir="ltr">${esc(CLOUD.user.email)}</b><small>${{admin:'مدير النظام',supervisor:'مشرفة'}[CLOUD.role]||''}</small></div></div>`:'';
+  el.innerHTML=`<div class="auth-bg"><div class="auth-card">${brandPanel()}<section class="auth-form"><span class="hi">👋 مرحبًا بعودتك</span><h1>أهلًا بكِ في المنصة</h1><p class="muted">${ready?'كل شيء جاهز. تابعي غياب اليوم وتوزيع الاحتياطي.':'جارٍ تحميل البيانات ومزامنتها…'}</p>
+   ${who}${ready?'':'<div class="bar gate"><i></i></div>'}
+   <button class="btn big" id="goIn" ${ready?'':'disabled'}>${ready?'الدخول إلى المنصة ←':'لحظات…'}</button>
+   ${CLOUD.on&&CLOUD.user?'<button type="button" class="linkbtn" id="goOut">تسجيل الخروج والدخول بحساب آخر</button>':''}</section></div></div>`;
+  el.querySelector('#goIn').onclick=()=>{try{sessionStorage.setItem('somrah-intro','1')}catch(e){}el.classList.add('out');setTimeout(()=>el.remove(),500)};
+  const o=el.querySelector('#goOut');if(o)o.onclick=()=>{try{sessionStorage.setItem('somrah-intro','1')}catch(e){}el.remove();CLOUD.impl.signOut()}};
+ paint();
+ if(CLOUD.on&&!CLOUD.ready){const t=setInterval(()=>{if(!document.body.contains(el))return clearInterval(t);if(CLOUD.ready){clearInterval(t);if(!CLOUD.staff){el.remove();return}paint()}},200)}
+}
 
 /* ========== العطل والإجازات ========== */
 let holEdit=null;
@@ -1249,28 +1269,22 @@ B.hol=()=>{
 
 /* ========== الدخول والإعداد الأول (وضع Firebase) ========== */
 function vSplash(){return`<div class="auth-bg"><div class="splash">${logoSVG('splash-logo')}<h1>منصة صومرة</h1><p>${CLOUD.impl?'جارٍ تحميل البيانات ومزامنتها…':'جارٍ الاتصال…'}</p><div class="bar"><i></i></div></div></div>`}
-function vLogin(){const blocked=CLOUD.user&&!CLOUD.staff,n=new Date(),h=n.getHours();
- const feats=[[IC.doc,'تسجيل الغياب','حصص المعلمة تظهر من جدولها تلقائيًا'],[IC.swap,'توزيع ذكي للاحتياطي','ترشيح البديلة الأنسب بلا تعارض'],[IC.check,'متابعة وإحصائيات','نقاط ومؤشرات وتقارير شهرية']];
- return`<div class="auth-bg"><div class="auth-card">
- <aside class="auth-brand"><div class="ab-top">${logoSVG('ab-logo')}<div><b>منصة صومرة</b><small>مدرسة صومرة للتعليم الأساسي (١–١٢)</small></div></div>
-  <h2>${h<12?'صباح الخير':'مساء الخير'}<br><span>أستاذة ${esc(S.settings.greetName||'ملاك')}</span></h2>
-  <p>مساحة واحدة لمتابعة غياب المعلمات وتوزيع حصص الاحتياطي بعدل وسرعة.</p>
-  <ul class="feats">${feats.map(f=>`<li><i>${f[0]}</i><div><b>${f[1]}</b><small>${f[2]}</small></div></li>`).join('')}</ul>
-  <div class="ab-date">${WD[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}${HIJ?' · '+HIJ.format(n).replace(/\s*هـ$/,'')+' هـ':''}</div></aside>
+function vLogin(){const blocked=CLOUD.user&&!CLOUD.staff;
+ return`<div class="auth-bg"><div class="auth-card">${brandPanel()}
  <section class="auth-form">
   ${blocked?`<h1>الحساب غير مفعّل</h1><div class="card warn">الحساب <b>${esc(CLOUD.user.email)}</b> لم يُفعَّل له دور مشرف بعد. اطلبي من مدير النظام إضافة دورك ثم سجّلي الدخول من جديد.</div><button class="btn ghost" id="lgOut" style="margin-top:14px">تسجيل الخروج</button>`:
   `<span class="hi">👋 مرحبًا بعودتك</span><h1>تسجيل الدخول</h1><p class="muted">ادخلي بحساب المشرف لمتابعة الغياب والتوزيع.</p>
   <form id="lgF" class="grid" style="gap:14px"><label class="f">البريد الإلكتروني<span class="inp"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 3l-7 4.5L5 10v7h14z" fill="currentColor"/></svg><input id="lgE" type="email" autocomplete="username" required dir="ltr" placeholder="name@example.com"></span></label>
   <label class="f">كلمة المرور<span class="inp"><svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0110 0v2h2v11H5V10zm2 0h6V8a3 3 0 00-6 0zm3 4a1.5 1.5 0 00-1 2.6V18h2v-1.4A1.5 1.5 0 0012 14z" fill="currentColor"/></svg><input id="lgP" type="password" autocomplete="current-password" required dir="ltr" placeholder="••••••••"><button type="button" class="eye" id="lgV" aria-label="إظهار كلمة المرور">👁</button></span></label>
   <button class="btn big" id="lgB">دخول</button><button type="button" class="linkbtn" id="lgR">نسيت كلمة المرور؟</button></form>`}
-  ${!CLOUD.staff&&S.settings.visitor&&!CLOUD.visitorBlocked?'<div class="or"><span>أو</span></div><a class="btn ghost visit" href="#dash">متابعة كزائر · المؤشرات المجمّعة فقط</a>':''}
+  ${!CLOUD.staff&&S.settings.visitor&&!CLOUD.visitorBlocked?'<div class="or"><span>أو</span></div><a class="btn ghost visit" href="#dash" onclick="try{sessionStorage.setItem(\'somrah-intro\',\'1\')}catch(e){}">متابعة كزائر · المؤشرات المجمّعة فقط</a>':''}
  </section></div></div>`}
 B.login=()=>{
  $('#lgOut')&&($('#lgOut').onclick=()=>CLOUD.impl.signOut());
  $('#lgV')&&($('#lgV').onclick=()=>{const i=$('#lgP');i.type=i.type==='password'?'text':'password'});
  const f=$('#lgF');if(!f)return;
  f.onsubmit=async e=>{e.preventDefault();const b=$('#lgB');b.disabled=true;b.textContent='جارٍ الدخول…';
-  try{await CLOUD.impl.signIn($('#lgE').value.trim(),$('#lgP').value);location.hash='dash'}
+  try{await CLOUD.impl.signIn($('#lgE').value.trim(),$('#lgP').value);try{sessionStorage.setItem('somrah-intro','1')}catch(e){}location.hash='dash'}
   catch(err){b.disabled=false;b.textContent='دخول';const c=String(err.code||err.message);toast(/invalid|wrong|not-found|user/i.test(c)?'البريد الإلكتروني أو كلمة المرور غير صحيحة':/too-many/i.test(c)?'محاولات كثيرة، انتظري قليلًا ثم أعيدي المحاولة':'تعذّر الدخول: '+cloudMsg(err),1)}};
  $('#lgR').onclick=async()=>{const em=$('#lgE').value.trim();if(!em)return toast('اكتبي البريد الإلكتروني أولًا',1);try{await CLOUD.impl.resetPassword(em);toast('أُرسل رابط تعيين كلمة المرور إلى بريدك')}catch(e){toast('تعذّر الإرسال: '+cloudMsg(e),1)}};
 };

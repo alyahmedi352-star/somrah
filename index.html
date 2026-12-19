@@ -238,6 +238,22 @@ body.auth .app{display:block}body.auth main{max-width:none;padding:0}
 .splash .bar{width:200px;height:6px;border-radius:6px;background:#ffffff26;margin:0 auto;overflow:hidden}.splash .bar i{display:block;width:40%;height:100%;border-radius:6px;background:#f6dc95;animation:load 1.2s ease-in-out infinite}
 @keyframes load{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
 @media(max-width:760px){.auth-card{grid-template-columns:1fr}.feats,.ab-date{display:none}.auth-brand{gap:10px}.auth-brand>p{font-size:14.5px}}
+/* شاشة الترحيب عند الفتح */
+#intro{position:fixed;inset:0;z-index:200;transition:opacity .6s,transform .6s}
+#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#intro .auth-bg{min-height:100%;height:100%}
+#intro .auth-bg::before{content:"";position:absolute;inset:0;width:auto;height:auto;border-radius:0;filter:none;opacity:.14;background:var(--gdL);animation:geoDrift 90s linear infinite;-webkit-mask:var(--geo) 0 0/80px 80px repeat;mask:var(--geo) 0 0/80px 80px repeat}
+.intro-box{position:relative;z-index:1;text-align:center;color:#fff;padding:20px}
+.intro-logo{width:132px;height:132px;margin:0 auto 18px;filter:drop-shadow(0 18px 34px #0008);animation:introPop .9s cubic-bezier(.2,.9,.2,1.25) both}
+.intro-logo svg{width:100%;height:100%}
+@keyframes introPop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.intro-hi{display:inline-block;padding:6px 18px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff33;font-weight:700;animation:up .6s .25s both}
+.intro-box h1{font-size:clamp(34px,6vw,56px);font-weight:800;margin:12px 0 6px;background:linear-gradient(90deg,#f6dc95,#fff,#f6dc95);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .6s .4s both,shine 5s linear infinite}
+.intro-box p{margin:0;color:#dfe9e3;font-size:17px;animation:up .6s .55s both}
+.intro-date{margin:14px 0 22px;color:#cfe0d7;font-size:14px;animation:up .6s .7s both}
+.intro-box .bar{width:220px;height:6px;border-radius:6px;background:#ffffff26;margin:0 auto;overflow:hidden}.intro-box .bar i{display:block;width:40%;height:100%;border-radius:6px;background:#f6dc95;animation:load 1.2s ease-in-out infinite}
+.intro-skip{margin-top:22px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 22px;min-height:42px;font-weight:700;cursor:pointer;animation:up .6s .9s both}
+.intro-skip:hover{background:#ffffff26}
 /* بطاقات الأسماء */
 .namewrap{display:grid;gap:16px}
 .nhead{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;color:var(--em2)}.nhead small{background:var(--bg);border-radius:999px;padding:0 8px;color:var(--mute);font-weight:700}
@@ -427,13 +443,19 @@ const seed=JSON.parse(document.getElementById('seed').textContent);
 let S;
 /* العطل والإجازات الرسمية 2027: مواعيد المناسبات الدينية تقديرية حتى الإعلان الرسمي */
 const HOL27=[
- {id:'h1',from:'2027-01-05',to:'2027-01-05',name:'الإسراء والمعراج',kind:'official',est:true},
+ {id:'h1',from:'2027-01-05',to:'2027-01-05',name:'الإسراء والمعراج (27 رجب 1448 هـ)',kind:'official',est:true},
+ {id:'h8',from:'2027-01-11',to:'2027-01-11',name:'ذكرى تولي جلالة السلطان هيثم بن طارق مقاليد الحكم',kind:'official',est:false},
  {id:'h2',from:'2027-03-09',to:'2027-03-13',name:'إجازة عيد الفطر',kind:'official',est:true},
  {id:'h3',from:'2027-05-15',to:'2027-05-19',name:'إجازة عيد الأضحى',kind:'official',est:true},
  {id:'h4',from:'2027-06-06',to:'2027-06-06',name:'رأس السنة الهجرية',kind:'official',est:true},
  {id:'h5',from:'2027-08-15',to:'2027-08-15',name:'المولد النبوي الشريف',kind:'official',est:true},
  {id:'h6',from:'2027-11-20',to:'2027-11-21',name:'العيد الوطني',kind:'official',est:true},
- {id:'h7',from:'2027-12-26',to:'2027-12-26',name:'الإسراء والمعراج',kind:'official',est:true}];
+ {id:'h7',from:'2027-12-26',to:'2027-12-26',name:'الإسراء والمعراج (27 رجب 1449 هـ)',kind:'official',est:true}];
+/* ترقية قوائم الإجازات المحفوظة سابقًا: إضافة ذكرى تولي الحكم وتوضيح السنة الهجرية */
+function upgradeHolidays(){if(!Array.isArray(S.holidays))return false;let ch=false;
+ if(!S.holidays.some(h=>h.id==='h8'||/تولي/.test(h.name))){S.holidays.push({...HOL27.find(h=>h.id==='h8')});ch=true}
+ for(const id of ['h1','h7']){const h=S.holidays.find(x=>x.id===id),d=HOL27.find(x=>x.id===id);if(h&&h.name==='الإسراء والمعراج'){h.name=d.name;ch=true}}
+ return ch}
 const holOn=d=>(S.holidays||[]).find(h=>d>=h.from&&d<=h.to)||null;
 function fresh(){return{v:1,seedV:5,holidays:JSON.parse(JSON.stringify(HOL27)),rev:0,teachers:seed.teachers.map(t=>({...t,archived:false})),versions:JSON.parse(JSON.stringify(seed.versions)),absences:[],settings:{visitor:true,pal:'emerald',mode:'auto',greetName:'ملاك'},role:'admin',workDate:firstSchool(clamp27(toISO(new Date())))}}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
@@ -456,6 +478,7 @@ if((S.seedV||1)<3){
  S.seedV=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 if(!Array.isArray(S.holidays)){S.holidays=JSON.parse(JSON.stringify(HOL27));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(upgradeHolidays()){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* إعادة أنفال وإيمان وجواهر، وجدول «انجليزي نور» إلى نور الرحبية */
 if((S.seedV||1)<4){
  const v1=S.versions.find(v=>v.id==='v1'),sv=seed.versions[0];
@@ -565,6 +588,7 @@ async function cloudStart(){
   await CLOUD.impl.subscribe(CLOUD.staff,onRemote,(c,err)=>{if(c==='summaries'&&!CLOUD.staff)CLOUD.visitorBlocked=true;else{setSync('err');toast('تعذّر تحميل البيانات: '+cloudMsg(err),1)}});
   CLOUD.empty=CLOUD.staff&&!S.versions.length;
   if(CLOUD.role==='admin'&&!CLOUD.empty&&!('settings/holidays' in CLOUD.cache)){S.holidays=JSON.parse(JSON.stringify(HOL27));setTimeout(()=>queueSync(),300)}
+  else if(CLOUD.role==='admin'&&!CLOUD.empty&&upgradeHolidays())setTimeout(()=>queueSync(),300);
   CLOUD.ready=true;applyTheme();setSync('ok');
   if(CLOUD.staff&&/^#?login/.test(location.hash))location.hash='dash';else render()});
 }
@@ -1178,6 +1202,21 @@ function nameCards(list,key){if(!list.length)return'<div class="empty">لا تو
  ${G.length>LIM?`<button class="btn ghost sm" data-nmore="${key}" style="margin-top:10px">${open?'عرض أقل':'عرض كل التخصصات ('+G.length+')'}</button>`:''}</div>`}
 addEventListener('click',e=>{const b=e.target.closest('[data-nmore]');if(b){nameOpen[b.dataset.nmore]=!nameOpen[b.dataset.nmore];render()}});
 
+/* شاشة ترحيب عند فتح التطبيق: تظهر مرة في كل فتح، ثم تنتقل إلى المنصة */
+function introShow(){let done=false;try{if(sessionStorage.getItem('somrah-intro'))return;sessionStorage.setItem('somrah-intro','1')}catch(e){}
+ const n=new Date(),h=n.getHours(),fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','ترحيب');
+ el.innerHTML=`<div class="auth-bg"><div class="intro-box"><div class="intro-logo">${logoSVG()}</div>
+  <div class="intro-hi">${h<12?'☀ صباح الخير':'☾ مساء الخير'}</div><h1>أستاذة ${esc(S.settings.greetName||'ملاك')}</h1>
+  <p>منصة صومرة لإدارة غياب المعلمات وتوزيع الاحتياطي</p>
+  <div class="intro-date">${WD[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}${HIJ?' · '+HIJ.format(n).replace(/\s*هـ$/,'')+' هـ':''}</div>
+  <div class="bar"><i></i></div><button class="intro-skip" type="button">دخول ←</button></div></div>`;
+ document.body.append(el);
+ const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),600)};
+ el.querySelector('.intro-skip').onclick=end;
+ const t0=Date.now(),min=fast?600:2200;
+ const tick=()=>{if(done)return;if(Date.now()-t0>=min&&(!CLOUD.on||CLOUD.ready||Date.now()-t0>9000))end();else setTimeout(tick,150)};setTimeout(tick,min)}
+
 /* ========== العطل والإجازات ========== */
 let holEdit=null;
 const canHol=()=>!CLOUD.on||CLOUD.role==='admin';
@@ -1344,7 +1383,7 @@ const starsHTML=()=>'';
  sky.innerHTML='<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>'}}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__somrah={runTests:()=>runTests(),get S(){return S},get CLOUD(){return CLOUD}};
-render();fabRender();
+render();fabRender();introShow();
 if(CLOUD.on)cloudStart();
 }
 </script>

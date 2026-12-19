@@ -140,7 +140,7 @@ tr.flash td{animation:flash 1.6s ease-out}
 /* ===== طبقة التصميم الحيوي ===== */
 body{background:var(--bg) fixed;background-image:radial-gradient(60vw 50vh at 100% -10%,color-mix(in srgb,var(--emL) 18%,transparent),transparent 70%),radial-gradient(50vw 50vh at -10% 110%,color-mix(in srgb,var(--gdL) 22%,transparent),transparent 70%)}
 .side{background:var(--em) linear-gradient(170deg,color-mix(in srgb,var(--em) 92%,#fff 8%),color-mix(in srgb,var(--em) 70%,#000 30%));overflow:hidden;isolation:isolate}
-.side::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l6 10 11-2-2 11 10 5-10 5 2 11-11-2-6 10-6-10-11 2 2-11-10-5 10-5-2-11 11 2z' fill='none' stroke='%23f6dc95' stroke-width='1.2'/%3E%3C/svg%3E");background-size:56px;animation:drift 40s linear infinite}
+.side::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.10;background-image:radial-gradient(#f6dc95 1px,transparent 1.4px);background-size:22px 22px}
 @keyframes drift{to{background-position:56px 112px}}
 .brand{border-bottom:1px solid #ffffff1f}
 .logowrap{max-width:118px;padding:7px}
@@ -200,6 +200,52 @@ body{background:var(--bg) fixed;background-image:radial-gradient(60vw 50vh at 10
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 .tabs button.on{background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:12px 12px 0 0}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent);outline:none}
+/* شاشة الدخول والترحيب */
+body.auth .side,body.auth .top,body.auth .hello,body.auth #fab,body.auth .sky-bg{display:none!important}
+body.auth .app{display:block}body.auth main{max-width:none;padding:0}
+.auth-bg{min-height:100vh;display:grid;place-items:center;padding:24px 16px;position:relative;overflow:hidden;
+ background:radial-gradient(70vw 60vh at 85% 10%,color-mix(in srgb,var(--emL) 35%,transparent),transparent 70%),radial-gradient(60vw 60vh at 10% 95%,color-mix(in srgb,var(--gdL) 35%,transparent),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--em) 92%,#fff 8%),color-mix(in srgb,var(--em) 60%,#000 40%))}
+.auth-bg::before,.auth-bg::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:orb 22s ease-in-out infinite alternate}
+.auth-bg::before{width:420px;height:420px;top:-120px;left:-100px;background:var(--gdL)}
+.auth-bg::after{width:360px;height:360px;bottom:-140px;right:-80px;background:var(--emL);animation-duration:28s}
+.auth-card{position:relative;z-index:1;width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-radius:32px;overflow:hidden;background:var(--card);box-shadow:0 30px 80px #0006;animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.auth-brand{padding:clamp(24px,4vw,44px);color:#fff;background:linear-gradient(160deg,var(--em),color-mix(in srgb,var(--em) 65%,#000 35%));position:relative;display:flex;flex-direction:column;gap:18px}
+.auth-brand::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#f6dc95 1px,transparent 1.4px);background-size:22px 22px;opacity:.10;pointer-events:none}
+.ab-top{display:flex;gap:14px;align-items:center}.ab-logo{width:72px;height:72px;filter:drop-shadow(0 10px 20px #0006);animation:floaty 5s ease-in-out infinite}
+.ab-top b{display:block;font-size:22px}.ab-top small{color:#d9e6df;font-size:13px}
+.auth-brand h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin:6px 0 0;line-height:1.25}
+.auth-brand h2 span{background:linear-gradient(90deg,#f6dc95,#fff,#f6dc95);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.auth-brand>p{margin:0;color:#d9e6df;font-size:16px}
+.feats{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.feats li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff1f;animation:up .5s both}
+.feats li:nth-child(2){animation-delay:.1s}.feats li:nth-child(3){animation-delay:.2s}
+.feats i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#f6dc95;color:var(--em);flex:none}.feats i svg{width:22px;height:22px}
+.feats b{display:block;font-size:15.5px}.feats small{color:#cfe0d7;font-size:13px}
+.ab-date{margin-top:auto;font-size:13px;color:#cfe0d7;border-top:1px solid #ffffff22;padding-top:12px}
+.auth-form{padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:center}
+.auth-form h1{font-size:clamp(28px,3vw,36px);font-weight:800;color:var(--em2);margin:6px 0 4px}
+.auth-form .hi{display:inline-block;align-self:flex-start;background:var(--goldbg);color:var(--gold);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.auth-form>p{margin:0 0 20px}
+.inp{position:relative;display:block}.inp>svg{position:absolute;left:14px;right:auto;top:50%;translate:0 -50%;width:20px;color:var(--mute);pointer-events:none}
+.inp input{padding-left:46px;padding-right:48px;min-height:52px;border-radius:14px;font-size:16px;background:var(--bg)}
+.inp .eye{position:absolute;right:6px;left:auto;top:50%;translate:0 -50%;border:0;background:none;cursor:pointer;font-size:18px;min-height:40px;min-width:40px}
+.auth-form .btn.big{min-height:54px;font-size:18px;margin-top:4px}
+.linkbtn{border:0;background:none;color:var(--gold);font-weight:700;cursor:pointer;padding:6px;font-size:14.5px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);margin:18px 0 12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.visit{width:100%}
+.splash{position:relative;z-index:1;text-align:center;color:#fff}.splash img{width:120px;animation:floaty 3s ease-in-out infinite;filter:drop-shadow(0 16px 30px #0007)}
+.splash h1{font-size:34px;margin:14px 0 4px}.splash p{color:#d9e6df;margin:0 0 18px}
+.splash .bar{width:200px;height:6px;border-radius:6px;background:#ffffff26;margin:0 auto;overflow:hidden}.splash .bar i{display:block;width:40%;height:100%;border-radius:6px;background:#f6dc95;animation:load 1.2s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+@media(max-width:760px){.auth-card{grid-template-columns:1fr}.feats,.ab-date{display:none}.auth-brand{gap:10px}.auth-brand>p{font-size:14.5px}}
+/* بطاقات الأسماء */
+.namewrap{display:grid;gap:16px}
+.nhead{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;color:var(--em2)}.nhead small{background:var(--bg);border-radius:999px;padding:0 8px;color:var(--mute);font-weight:700}
+.ndot{width:10px;height:10px;border-radius:50%;background:hsl(var(--h) 55% 45%)}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ncard{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:14.5px;transition:transform .15s,box-shadow .15s;min-width:0}
+.ncard:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0001}.ncard>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 50% 50%),hsl(var(--h) 55% 34%))}
 /* خلفية النجوم المتلألئة */
 .sky-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .app{position:relative;z-index:1}
@@ -591,12 +637,12 @@ const dateBtn=(id,iso)=>`<button class="btn datebtn" id="${id}" type="button"><s
 function render(){
  const h=(location.hash||'#dash').slice(1),hi=h.indexOf('-');route=hi<0?h:h.slice(0,hi);param=hi<0?null:h.slice(hi+1);
  if(!admin()&&!VIS.includes(route))route='dash';
- nav();$('#side').classList.remove('open');pendingRender=false;
+ nav();$('#side').classList.remove('open');pendingRender=false;document.body.classList.remove('auth');
  const m=$('#main');
  if(CLOUD.on){
-  if(!CLOUD.ready){m.innerHTML=`<div class="empty" style="margin-top:60px">${CLOUD.impl?'جارٍ تحميل البيانات ومزامنتها…':'جارٍ الاتصال بـ Firebase…'}</div>`;return}
+  if(!CLOUD.ready){document.body.classList.add('auth');m.innerHTML=vSplash();return}
   if(CLOUD.failed){m.innerHTML=`<div class="card warn" style="margin-top:30px"><h3>تعذّر الاتصال بـ Firebase</h3><p>تحقّقي من الإنترنت ومن إعدادات المشروع في ملف firebase-config.js، ثم أعيدي تحميل الصفحة.</p></div>`;return}
-  if(route==='login'||(!CLOUD.staff&&(!S.settings.visitor||CLOUD.visitorBlocked))){m.innerHTML=vLogin();B.login();return}
+  if(route==='login'||(!CLOUD.staff&&(!S.settings.visitor||CLOUD.visitorBlocked))){document.body.classList.add('auth');m.innerHTML=vLogin();B.login();return}
   if(CLOUD.staff&&CLOUD.empty){m.innerHTML=vSetup();B.setup();return}
  }
  const demo=`<div class="demo">نسخة تجريبية: البيانات محفوظة في هذا المتصفح فقط${storageOK?'':' (الحفظ المحلي غير متاح هنا، ستضيع التغييرات عند إغلاق الصفحة)'}. الأسماء والجداول مستوردة من ملفاتك${S.absences.length?'':'، ولا توجد سجلات غياب حتى تسجّليها'}.</div>`;
@@ -620,7 +666,7 @@ function vDash(){
  const ms=monthStats(d.slice(0,7));
  const tot=as+un,pct=tot?Math.round(as/tot*100):100,C=2*Math.PI*52;
  return`<section class="hero">
-  ${matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<div class="stars-in">${starsHTML(14,3,10)}</div>`}<div class="hero-txt"><span class="eyebrow">✦ لوحة المتابعة · ${WD[dow(d)]}</span><h1>${holOn(d)&&!tot?'يوم إجازة: '+esc(holOn(d).name):tot?(un?'بقيت '+un+' '+(un===1?'حصة تحتاج':'حصص تحتاج')+' إلى بديلة':'كل حصص اليوم مغطّاة'):nAb?'لا حصص متأثرة اليوم':'لا غياب مسجّل اليوم'}</h1>
+  <div class="hero-txt"><span class="eyebrow">✦ لوحة المتابعة · ${WD[dow(d)]}</span><h1>${holOn(d)&&!tot?'يوم إجازة: '+esc(holOn(d).name):tot?(un?'بقيت '+un+' '+(un===1?'حصة تحتاج':'حصص تحتاج')+' إلى بديلة':'كل حصص اليوم مغطّاة'):nAb?'لا حصص متأثرة اليوم':'لا غياب مسجّل اليوم'}</h1>
    <p>${tot?`وُزّعت ${as} من ${tot} حصة متأثرة لـ ${nAb} ${nAb===1?'معلمة غائبة':'معلمات غائبات'}.`:'يومٌ هادئ حتى الآن. سجّلي أي غياب ليظهر هنا فورًا.'}</p>
    <div class="row" style="margin-top:16px">${admin()?`<a class="btn big glow" href="#absence">＋ تسجيل غياب</a><a class="btn big gold" href="#dist">توزيع الاحتياطي</a>`:''}${dateBtn('dd',d)}</div></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv" style="stroke-dasharray:${C};--off:${C*(1-pct/100)}"/></svg><div><b data-count="${pct}">${pct}</b><span>%</span><small>نسبة التغطية</small></div></div>
@@ -1043,7 +1089,7 @@ function vStats(){
  <div class="grid g3" style="margin-top:14px"><div class="card"><b style="font-size:40px;color:var(--em2)">${m.abs.length}</b><div class="muted">إجمالي سجلات الغياب</div></div><div class="card"><b style="font-size:40px;color:var(--em2)">${m.teachersAbsent}</b><div class="muted">معلمات غائبات</div></div><div class="card"><b style="font-size:40px;color:var(--ok)">${m.as}</b><div class="muted">حصص موزعة</div></div><div class="card"><b style="font-size:40px;color:var(--bad)">${m.un}</b><div class="muted">حصص غير موزعة</div></div></div>
  <h2 class="sec-h">أكثر التخصصات غيابًا</h2><div class="card">${m.spec.length?m.spec.map(s=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:38%">${esc(s.k)}</span><div style="flex:1"><div class="bar" style="width:${s.n/maxS*100}%"></div></div><b style="width:3em;text-align:end">${s.n}</b></div>`).join('')+'<p class="small muted">العدد: أيام غياب (معلمة × يوم).</p>':'<p class="muted">لا توجد بيانات.</p>'}</div>
  ${admin()?`<div class="grid g2" style="margin-top:16px">${top('الأكثر غيابًا','topDays','يوم غياب')}${top('الأكثر تكليفًا بالاحتياطي','topCov','حصة احتياط')}${top('الأعلى في نقاط «مفقود»','topMiss','نقطة')}${top('الأعلى في نقاط «إضافي»','topExtra','نقطة')}</div>
- <h2 class="sec-h">المعلمات اللاتي لم يتغيبن خلال الشهر (${m.never.length})</h2><div class="card small" style="columns:3 220px">${m.never.map(t=>`<div>${esc(t.name)}</div>`).join('')}</div>
+ <h2 class="sec-h">المعلمات اللاتي لم يتغيبن خلال الشهر <span class="chip c-ok">${m.never.length} معلمة</span></h2>${nameCards(m.never,'never')}
  <h2 class="sec-h">الجدول التفصيلي</h2><div class="card scroll"><table class="stack"><thead><tr><th>المعلمة</th><th>التخصص</th><th>أيام الغياب</th><th>الحصص المتأثرة</th><th>مفقود</th><th>احتياط غطّته</th><th>إضافي</th></tr></thead><tbody>${m.rows.sort((a,b)=>b.days-a.days||b.cov-a.cov).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.days}</td><td>${r.lessons}</td><td>${r.miss}</td><td>${r.cov}</td><td>${r.extra}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا توجد بيانات</td></tr>'}</tbody></table></div>`:'<p class="card small">وضع الزائر يعرض المؤشرات المجمّعة فقط. الأسماء والتفاصيل متاحة لحساب المشرف.</p>'}`;
 }
 function book(sheets){const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};for(const n in sheets){const ws=XLSX.utils.aoa_to_sheet(sheets[n]);ws['!cols']=sheets[n][0].map((_,i)=>({wch:i===0?34:18}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))}return XLSX.write(wb,{type:'array',bookType:'xlsx'})}
@@ -1058,6 +1104,17 @@ B.stats=()=>{
    'سجل الغياب':[['التاريخ','المعلمة','النوع','الحصة','الصف','المادة','البديلة','حالة الاعتماد الأول','النقطة'],...m.abs.flatMap(a=>a.lessons.map(l=>[a.date,tName(a.tid),a.type,l.p,cls(l.g,l.c),l.s,l.sub?tName(l.sub):'—',l.first==='unassigned'?'غير موزعة':'موزعة',l.first==='unassigned'?(l.sub?'مفقود للغائبة + إضافي للبديلة':'مفقود للغائبة'):'']))]}),'تقرير_صومرة_'+SM+'.xlsx')});
 };
 
+/* بطاقات أسماء مرتبة: الاسم المختصر مع الحرف الأول ولون حسب التخصص */
+const shortName=n=>{const t=String(n).split(/\s+/).filter(x=>!['بنت','بن'].includes(x));return t.length>1?t[0]+' '+t[t.length-1]:t[0]||n};
+const specHue=sp=>{let h=0;for(const c of String(sp))h=(h*31+c.charCodeAt(0))%360;return h};
+let nameOpen={};
+function nameCards(list,key){if(!list.length)return'<div class="empty">لا توجد أسماء.</div>';
+ const groups={};for(const t of list)(groups[t.spec||'غير محدد']=groups[t.spec||'غير محدد']||[]).push(t);
+ const G=Object.entries(groups).sort((a,b)=>(a[0]==='غير محدد')-(b[0]==='غير محدد')||b[1].length-a[1].length);const open=!!nameOpen[key],LIM=4;const shown=open?G:G.slice(0,LIM);
+ return`<div class="card namewrap">${shown.map(([sp,ts])=>`<div class="ngroup"><div class="nhead"><span class="ndot" style="--h:${specHue(sp)}"></span>${esc(sp)} <small>${ts.length}</small></div><div class="ngrid">${ts.sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(t=>`<div class="ncard" title="${esc(t.name)}"><span class="nav-av" style="--h:${specHue(sp)}">${esc(shortName(t.name).slice(0,1))}</span><span>${esc(shortName(t.name))}</span></div>`).join('')}</div></div>`).join('')}
+ ${G.length>LIM?`<button class="btn ghost sm" data-nmore="${key}" style="margin-top:10px">${open?'عرض أقل':'عرض كل التخصصات ('+G.length+')'}</button>`:''}</div>`}
+addEventListener('click',e=>{const b=e.target.closest('[data-nmore]');if(b){nameOpen[b.dataset.nmore]=!nameOpen[b.dataset.nmore];render()}});
+
 /* ========== العطل والإجازات ========== */
 let holEdit=null;
 const canHol=()=>!CLOUD.on||CLOUD.role==='admin';
@@ -1066,7 +1123,7 @@ function vHol(){const H=[...(S.holidays||[])].sort((a,b)=>a.from.localeCompare(b
  const next=H.find(h=>h.to>=today);const total=H.reduce((n,h)=>n+holDays(h),0);
  const e=holEdit||{from:today,to:today,name:'',kind:'official',est:false};
  return`<div class="ph"><div><h1>العطل والإجازات</h1><p>${H.length} مناسبة · ${total} يوم دراسي معطّل في 2027. لا يُسجَّل غياب في أيام الإجازات، وتظهر في كل التقاويم.</p></div></div>
- ${next?`<section class="hero holhero">${matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<div class="stars-in">${starsHTML(14,3,10)}</div>`}<div class="hero-txt"><span class="eyebrow">✦ الإجازة القادمة</span><h1>${esc(next.name)}</h1><p>${fmtD(next.from)}${next.to!==next.from?' – '+fmtD(next.to):''}${next.est?' · تقديري':''}</p></div><div class="ring"><div><b>${Math.max(0,Math.round((dateOf(next.from)-dateOf(today))/864e5))}</b><small>${next.from<=today?'جارية الآن':'يومًا متبقيًا'}</small></div></div></section>`:''}
+ ${next?`<section class="hero holhero"><div class="hero-txt"><span class="eyebrow">✦ الإجازة القادمة</span><h1>${esc(next.name)}</h1><p>${fmtD(next.from)}${next.to!==next.from?' – '+fmtD(next.to):''}${next.est?' · تقديري':''}</p></div><div class="ring"><div><b>${Math.max(0,Math.round((dateOf(next.from)-dateOf(today))/864e5))}</b><small>${next.from<=today?'جارية الآن':'يومًا متبقيًا'}</small></div></div></section>`:''}
  <div class="grid g2">
  <div class="card"><h3 style="margin-bottom:10px">قائمة 2027</h3>${H.length?H.map(h=>`<div class="holrow ${h.to<today?'past':''}"><div class="hd"><b>${dateOf(h.from).getDate()}</b><small>${MONTHS[dateOf(h.from).getMonth()]}</small></div><div style="flex:1"><b>${esc(h.name)}</b><div class="small muted">${fmtD(h.from)}${h.to!==h.from?' – '+fmtD(h.to):''} · ${holDays(h)} يوم دراسي</div><div class="row" style="gap:4px;margin-top:4px"><span class="chip ${h.kind==='school'?'c-gold':'c-hol'}">${h.kind==='school'?'إجازة مدرسية':'إجازة رسمية'}</span>${h.est?'<span class="chip c-mute">تقديري</span>':''}</div></div>${canHol()?`<div class="row" style="gap:6px"><button class="btn sm ghost" data-he="${h.id}">تعديل</button><button class="btn sm danger" data-hd="${h.id}">حذف</button></div>`:''}</div>`).join(''):'<div class="empty">لا توجد إجازات مسجّلة.</div>'}</div>
  <div class="card" style="align-self:start"><h3>${holEdit?'تعديل إجازة':'إضافة إجازة أو عطلة'}</h3>${canHol()?`<p class="lead">مثل إجازة منتصف العام، أو يوم تعطيل طارئ، أو تعديل موعد عيد بعد الإعلان الرسمي.</p>
@@ -1089,13 +1146,26 @@ B.hol=()=>{
 };
 
 /* ========== الدخول والإعداد الأول (وضع Firebase) ========== */
-function vLogin(){const blocked=CLOUD.user&&!CLOUD.staff;
- return`<div class="card" style="max-width:460px;margin:30px auto;text-align:center"><img src="${APPLOGO}" alt="شعار منصة صومرة" style="width:120px;filter:drop-shadow(0 10px 24px #0f4c3a55);animation:floaty 4s ease-in-out infinite"><h1 style="font-size:28px;margin:12px 0 4px;color:var(--em2)">دخول المشرف</h1><p class="muted" style="margin:0 0 16px">منصة صومرة لإدارة الغياب وتوزيع الاحتياطي</p>
- ${blocked?`<div class="card warn" style="text-align:start">الحساب <b>${esc(CLOUD.user.email)}</b> لم يُفعَّل له دور مشرف بعد. اطلبي من مدير النظام إضافة دورك ثم سجّلي الدخول من جديد.</div><button class="btn ghost" id="lgOut" style="margin-top:12px">تسجيل الخروج</button>`:
- `<form id="lgF" class="grid" style="text-align:start"><label class="f">البريد الإلكتروني<input id="lgE" type="email" autocomplete="username" required dir="ltr"></label><label class="f">كلمة المرور<input id="lgP" type="password" autocomplete="current-password" required dir="ltr"></label><button class="btn big" id="lgB">دخول</button><button type="button" class="btn ghost sm" id="lgR">نسيت كلمة المرور</button></form>`}
- ${!CLOUD.staff&&S.settings.visitor&&!CLOUD.visitorBlocked?'<a class="btn ghost" href="#dash" style="margin-top:12px;width:100%">متابعة كزائر (المؤشرات المجمّعة فقط)</a>':''}</div>`}
+function vSplash(){return`<div class="auth-bg"><div class="splash"><img src="${APPLOGO}" alt="شعار منصة صومرة"><h1>منصة صومرة</h1><p>${CLOUD.impl?'جارٍ تحميل البيانات ومزامنتها…':'جارٍ الاتصال…'}</p><div class="bar"><i></i></div></div></div>`}
+function vLogin(){const blocked=CLOUD.user&&!CLOUD.staff,n=new Date(),h=n.getHours();
+ const feats=[[IC.doc,'تسجيل الغياب','حصص المعلمة تظهر من جدولها تلقائيًا'],[IC.swap,'توزيع ذكي للاحتياطي','ترشيح البديلة الأنسب بلا تعارض'],[IC.check,'متابعة وإحصائيات','نقاط ومؤشرات وتقارير شهرية']];
+ return`<div class="auth-bg"><div class="auth-card">
+ <aside class="auth-brand"><div class="ab-top"><img class="ab-logo" src="${APPLOGO}" alt="شعار منصة صومرة"><div><b>منصة صومرة</b><small>مدرسة صومرة للتعليم الأساسي (١–١٢)</small></div></div>
+  <h2>${h<12?'صباح الخير':'مساء الخير'}<br><span>أستاذة ${esc(S.settings.greetName||'ملاك')}</span></h2>
+  <p>مساحة واحدة لمتابعة غياب المعلمات وتوزيع حصص الاحتياطي بعدل وسرعة.</p>
+  <ul class="feats">${feats.map(f=>`<li><i>${f[0]}</i><div><b>${f[1]}</b><small>${f[2]}</small></div></li>`).join('')}</ul>
+  <div class="ab-date">${WD[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}${HIJ?' · '+HIJ.format(n).replace(/\s*هـ$/,'')+' هـ':''}</div></aside>
+ <section class="auth-form">
+  ${blocked?`<h1>الحساب غير مفعّل</h1><div class="card warn">الحساب <b>${esc(CLOUD.user.email)}</b> لم يُفعَّل له دور مشرف بعد. اطلبي من مدير النظام إضافة دورك ثم سجّلي الدخول من جديد.</div><button class="btn ghost" id="lgOut" style="margin-top:14px">تسجيل الخروج</button>`:
+  `<span class="hi">👋 مرحبًا بعودتك</span><h1>تسجيل الدخول</h1><p class="muted">ادخلي بحساب المشرف لمتابعة الغياب والتوزيع.</p>
+  <form id="lgF" class="grid" style="gap:14px"><label class="f">البريد الإلكتروني<span class="inp"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 3l-7 4.5L5 10v7h14z" fill="currentColor"/></svg><input id="lgE" type="email" autocomplete="username" required dir="ltr" placeholder="name@example.com"></span></label>
+  <label class="f">كلمة المرور<span class="inp"><svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0110 0v2h2v11H5V10zm2 0h6V8a3 3 0 00-6 0zm3 4a1.5 1.5 0 00-1 2.6V18h2v-1.4A1.5 1.5 0 0012 14z" fill="currentColor"/></svg><input id="lgP" type="password" autocomplete="current-password" required dir="ltr" placeholder="••••••••"><button type="button" class="eye" id="lgV" aria-label="إظهار كلمة المرور">👁</button></span></label>
+  <button class="btn big" id="lgB">دخول</button><button type="button" class="linkbtn" id="lgR">نسيت كلمة المرور؟</button></form>`}
+  ${!CLOUD.staff&&S.settings.visitor&&!CLOUD.visitorBlocked?'<div class="or"><span>أو</span></div><a class="btn ghost visit" href="#dash">متابعة كزائر · المؤشرات المجمّعة فقط</a>':''}
+ </section></div></div>`}
 B.login=()=>{
  $('#lgOut')&&($('#lgOut').onclick=()=>CLOUD.impl.signOut());
+ $('#lgV')&&($('#lgV').onclick=()=>{const i=$('#lgP');i.type=i.type==='password'?'text':'password'});
  const f=$('#lgF');if(!f)return;
  f.onsubmit=async e=>{e.preventDefault();const b=$('#lgB');b.disabled=true;b.textContent='جارٍ الدخول…';
   try{await CLOUD.impl.signIn($('#lgE').value.trim(),$('#lgP').value);location.hash='dash'}
@@ -1206,11 +1276,9 @@ if(!S.versions?.length){S=fresh()}
 S.workDate=clamp27(S.workDate||'2027-01-03');
 S.settings={visitor:true,pal:'emerald',mode:'auto',greetName:'ملاك',...S.settings};
 applyTheme();
-const starsHTML=(n,minS,maxS)=>Array.from({length:n},(_,i)=>{const big=i%6===0,sz=big?maxS:minS+Math.random()*(maxS-minS)/2;return`<i class="st" style="top:${Math.random()*100}%;left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${2.2+Math.random()*3.4}s;animation-delay:${-Math.random()*6}s"></i>`}).join('');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const sb=document.createElement('div');sb.className='stars-in';sb.innerHTML=starsHTML(16,3,9);document.getElementById('side').prepend(sb)}
+const starsHTML=()=>'';
 {const sky=document.getElementById('skyBg');if(sky&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=n=>Math.random()*n;
- sky.innerHTML=Array.from({length:34},(_,i)=>{const big=i%6===0,sz=big?11+r(4):4+r(5);return`<i class="st${big?' big':''}" style="top:${r(100)}%;left:${r(100)}%;width:${sz}px;height:${sz}px;animation-duration:${2.4+r(3.6)}s;animation-delay:${-r(6)}s"></i>`}).join('')+
- Array.from({length:3},(_,i)=>`<b class="shoot" style="top:${8+r(40)}%;left:${30+r(60)}%;animation-delay:${4+i*7+r(4)}s"></b>`).join('')+'<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>'}}
+ sky.innerHTML='<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>'}}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__somrah={runTests:()=>runTests(),get S(){return S},get CLOUD(){return CLOUD}};
 render();fabRender();

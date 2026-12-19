@@ -6,6 +6,11 @@
 <title>منصة صومرة لإدارة غياب المعلمات وتوزيع الاحتياطي</title>
 <meta name="claude:search" content="منصة مدرسية عربية لتسجيل غياب المعلمات وتوزيع حصص الاحتياطي على البديلات، مع نقاط «مفقود» و«إضافي» وتقويم 2027 وإحصائيات شهرية. يسجّل المشرف الغياب من جدول الحصص، ويقترح النظام البديلة المتاحة، ويصدّر تقرير الشهر. واجهة باتجاه RTL بالأخضر الزمردي والعاجي ولمسات ذهبية.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22sg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231b7a5d%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a3528%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22sgo%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23f6dc95%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23c8962f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%223%22%20y=%223%22%20width=%22114%22%20height=%22114%22%20rx=%2230%22%20fill=%22url%28%23sg%29%22/%3E%3Crect%20x=%2222%22%20y=%2231%22%20width=%2276%22%20height=%2264%22%20rx=%2213%22%20fill=%22%23fbf6e9%22/%3E%3Cpath%20d=%22M22%2044a13%2013%200%200%201%2013-13h50a13%2013%200%200%201%2013%2013v6H22z%22%20fill=%22url%28%23sgo%29%22/%3E%3Crect%20x=%2238%22%20y=%2223%22%20width=%227%22%20height=%2215%22%20rx=%223.5%22%20fill=%22%23fbf6e9%22%20stroke=%22%230a3528%22%20stroke-width=%222%22/%3E%3Crect%20x=%2275%22%20y=%2223%22%20width=%227%22%20height=%2215%22%20rx=%223.5%22%20fill=%22%23fbf6e9%22%20stroke=%22%230a3528%22%20stroke-width=%222%22/%3E%3Cg%20fill=%22%23b9c9c0%22%3E%3Ccircle%20cx=%2242%22%20cy=%2264%22%20r=%226.5%22/%3E%3Cpath%20d=%22M31%2086c0-7%205-12%2011-12s11%205%2011%2012z%22/%3E%3C/g%3E%3Cg%20fill=%22%230f4c3a%22%3E%3Ccircle%20cx=%2278%22%20cy=%2264%22%20r=%226.5%22/%3E%3Cpath%20d=%22M67%2086c0-7%205-12%2011-12s11%205%2011%2012z%22/%3E%3C/g%3E%3Cpath%20d=%22M47%2056q13-10%2026%200%22%20fill=%22none%22%20stroke=%22%23c8962f%22%20stroke-width=%223.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M68%2051l6%205.5-7.5%202.5z%22%20fill=%22%23c8962f%22/%3E%3Ccircle%20cx=%2294%22%20cy=%2292%22%20r=%2214%22%20fill=%22url%28%23sgo%29%22%20stroke=%22%23fbf6e9%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M87.5%2092.5l4.5%204.5%208.5-9%22%20fill=%22none%22%20stroke=%22%230a3528%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="منصة صومرة">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +77,7 @@ main{padding:24px clamp(16px,3vw,40px) 60px;max-width:1300px;width:100%}
 @media(max-width:900px){.app{grid-template-columns:1fr}.clock{text-align:start}.side{position:fixed;inset:0 0 0 auto;width:280px;z-index:40;transform:translateX(110%);transition:transform .2s}.side.open{transform:none;box-shadow:-10px 0 40px #0006}
 .top{display:flex;align-items:center;gap:12px;background:var(--em);color:#f5efdc;padding:10px 14px;position:sticky;top:0;z-index:30}.top b{flex:1}}
 </style>
+<div class="sky-bg" aria-hidden="true" id="skyBg"></div>
 <div class="top"><button class="btn ghost" id="menuBtn" aria-label="القائمة" style="color:#f5efdc;border-color:#ffffff55">☰ القائمة</button><b>منصة صومرة</b><img alt="" class="toplogo" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22sg%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231b7a5d%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a3528%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22sgo%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23f6dc95%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23c8962f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%223%22%20y=%223%22%20width=%22114%22%20height=%22114%22%20rx=%2230%22%20fill=%22url%28%23sg%29%22/%3E%3Crect%20x=%2222%22%20y=%2231%22%20width=%2276%22%20height=%2264%22%20rx=%2213%22%20fill=%22%23fbf6e9%22/%3E%3Cpath%20d=%22M22%2044a13%2013%200%200%201%2013-13h50a13%2013%200%200%201%2013%2013v6H22z%22%20fill=%22url%28%23sgo%29%22/%3E%3Crect%20x=%2238%22%20y=%2223%22%20width=%227%22%20height=%2215%22%20rx=%223.5%22%20fill=%22%23fbf6e9%22%20stroke=%22%230a3528%22%20stroke-width=%222%22/%3E%3Crect%20x=%2275%22%20y=%2223%22%20width=%227%22%20height=%2215%22%20rx=%223.5%22%20fill=%22%23fbf6e9%22%20stroke=%22%230a3528%22%20stroke-width=%222%22/%3E%3Cg%20fill=%22%23b9c9c0%22%3E%3Ccircle%20cx=%2242%22%20cy=%2264%22%20r=%226.5%22/%3E%3Cpath%20d=%22M31%2086c0-7%205-12%2011-12s11%205%2011%2012z%22/%3E%3C/g%3E%3Cg%20fill=%22%230f4c3a%22%3E%3Ccircle%20cx=%2278%22%20cy=%2264%22%20r=%226.5%22/%3E%3Cpath%20d=%22M67%2086c0-7%205-12%2011-12s11%205%2011%2012z%22/%3E%3C/g%3E%3Cpath%20d=%22M47%2056q13-10%2026%200%22%20fill=%22none%22%20stroke=%22%23c8962f%22%20stroke-width=%223.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M68%2051l6%205.5-7.5%202.5z%22%20fill=%22%23c8962f%22/%3E%3Ccircle%20cx=%2294%22%20cy=%2292%22%20r=%2214%22%20fill=%22url%28%23sgo%29%22%20stroke=%22%23fbf6e9%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M87.5%2092.5l4.5%204.5%208.5-9%22%20fill=%22none%22%20stroke=%22%230a3528%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E"></div>
 <div class="app">
 <aside class="side" id="side">
@@ -162,7 +168,7 @@ body{background:var(--bg) fixed;background-image:radial-gradient(60vw 50vh at 10
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);animation:floaty 7s ease-in-out infinite}
 .hero::before{width:260px;height:260px;left:-80px;top:-120px;background:radial-gradient(circle,color-mix(in srgb,var(--gdL) 45%,transparent),transparent 70%)}
 .hero::after{width:200px;height:200px;left:30%;bottom:-140px;background:radial-gradient(circle,#ffffff2a,transparent 70%);animation-delay:2s}
-.hero>*{position:relative;z-index:1}
+.hero>*:not(.stars-in){position:relative;z-index:1}
 .hero h1{font-size:clamp(26px,3.4vw,40px);font-weight:800;margin:8px 0 6px;color:#fff}
 .hero p{margin:0;color:#e6efe9;font-size:16.5px}
 .eyebrow{display:inline-block;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700}
@@ -194,6 +200,40 @@ body{background:var(--bg) fixed;background-image:radial-gradient(60vw 50vh at 10
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 .tabs button.on{background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:12px 12px 0 0}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent);outline:none}
+/* خلفية النجوم المتلألئة */
+.sky-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.app{position:relative;z-index:1}
+.sky-bg .st{position:absolute;opacity:0;animation:twkS ease-in-out infinite;background:light-dark(var(--gdL),#fff8dc);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.sky-bg .st.big{filter:drop-shadow(0 0 6px light-dark(var(--gdL),#fff))}
+.stars-in .st{animation-name:twkS!important}
+@keyframes twkS{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.55;transform:scale(1) rotate(45deg)}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(45deg)}}
+.stars-in{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}.stars-in .st{position:absolute;opacity:0;animation:twk ease-in-out infinite;background:#fff6d8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff)}
+.side>*:not(.stars-in){position:relative;z-index:1}
+.sky-bg .shoot{position:absolute;width:140px;height:2px;border-radius:2px;opacity:0;background:linear-gradient(90deg,light-dark(var(--gdL),#fff),transparent);transform:rotate(-25deg);animation:shoot 22s linear infinite}
+@keyframes shoot{0%{opacity:0;translate:0 0}1%{opacity:.9}5%{opacity:0;translate:-320px 150px}100%{opacity:0;translate:-320px 150px}}
+.sky-bg .orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.35;animation:orb 26s ease-in-out infinite alternate}
+.sky-bg .o1{width:340px;height:340px;top:-80px;left:10%;background:color-mix(in srgb,var(--emL) 45%,transparent)}
+.sky-bg .o2{width:280px;height:280px;bottom:-60px;left:45%;background:color-mix(in srgb,var(--gdL) 50%,transparent);animation-duration:32s}
+.sky-bg .o3{width:220px;height:220px;top:35%;left:-60px;background:color-mix(in srgb,#c06fa0 30%,transparent);animation-duration:38s}
+@keyframes orb{to{transform:translate(120px,60px) scale(1.15)}}
+.side .sidestars{position:absolute}
+/* زر واتساب العائم */
+#fab{position:fixed;bottom:22px;left:22px;z-index:50}
+.fab-btn{width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2bd46b,#13994a);box-shadow:0 10px 26px #13994a66;position:relative;transition:transform .2s}
+.fab-btn:hover{transform:scale(1.08) rotate(-8deg)}.fab-btn svg{width:32px;height:32px}
+.fab-ping{position:absolute;inset:0;border-radius:50%;border:3px solid #2bd46b;animation:ping 2.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(1.6);opacity:0}}
+.fabp .wadot.big{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#e3f8ea;color:#1aa851;flex:none}.fabp .wadot.big svg{width:30px}
+.fabrow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;margin-top:10px;text-decoration:none;color:inherit;background:light-dark(#f1fbf4,#12301f);border:1px solid light-dark(#cdeed8,#1f4a31);transition:transform .15s}
+.fabrow:hover{transform:translateX(-4px)}.fabrow.sm{margin-top:6px;padding:8px 10px}.fabrow.off{opacity:.55;background:var(--bg);border-color:var(--line)}
+.fabrow>div{flex:1}.fabrow .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--em2);color:#fff;font-weight:800;flex:none}
+.fabrow .go{color:#1aa851}.fabrow .go svg{width:24px}
+.steps{display:grid;gap:8px}.steps>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg)}.steps>div>b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--em2);color:#fff;flex:none}
+.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--card);font-weight:700}
+.glowbtn{animation:pulse 2.6s infinite}
+@media print{#fab,.sky-bg{display:none}}
+@media(max-width:600px){#fab{bottom:14px;left:14px}.fab-btn{width:54px;height:54px}}
 /* العطل وواتساب */
 .cal button.hol{background:linear-gradient(135deg,#f3e3ff,#ffe3ec);border-color:#c06fa0;color:#7a2a5a;font-weight:800}
 .c-hol{background:light-dark(#f6e4f0,#3a1f30);color:light-dark(#8a2c64,#f0a6d0)}
@@ -347,7 +387,7 @@ function docsFromS(){const m={};
  for(const t of S.teachers)m['teachers/'+t.id]=JSON.stringify(t);
  for(const v of S.versions)m['versions/'+v.id]=JSON.stringify(v);
  const days=new Set(S.absences.map(a=>a.date));for(const d of days)m['days/'+d]=dayJSON(d);
- if(CLOUD.role==='admin'){m['settings/school']=JSON.stringify({visitorEnabled:!!S.settings.visitor});m['settings/holidays']=JSON.stringify(S.holidays||[])}
+ if(CLOUD.role==='admin'){m['settings/school']=JSON.stringify({visitorEnabled:!!S.settings.visitor,contact:S.settings.contact||'',contactName:S.settings.contactName||''});m['settings/holidays']=JSON.stringify(S.holidays||[])}
  return m}
 let syncTimer=null,syncing=false,syncAgain=false;
 function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAll(false),250)}
@@ -377,7 +417,7 @@ function onRemote(col,id,data){const k=col+'/'+id,json=data?data.json:null;if(CL
  if(col==='teachers'){S.teachers=S.teachers.filter(t=>t.id!==id);if(json)S.teachers.push(JSON.parse(json))}
  else if(col==='versions'){S.versions=S.versions.filter(v=>v.id!==id);if(json)S.versions.push(JSON.parse(json))}
  else if(col==='days')replaceDay(id,json);
- else if(col==='settings'&&id==='school'){S.settings.visitor=data?data.visitorEnabled!==false:true}
+ else if(col==='settings'&&id==='school'){S.settings.visitor=data?data.visitorEnabled!==false:true;try{const j=json?JSON.parse(json):{};S.settings.contact=j.contact||'';S.settings.contactName=j.contactName||''}catch(e){}}
  else if(col==='settings'&&id==='holidays'){S.holidays=json?JSON.parse(json):[]}
  else if(col==='summaries'){if(json)CLOUD.summaries[id]=JSON.parse(json);else delete CLOUD.summaries[id]}
  if(CLOUD.ready){setSync('ok');clearTimeout(onRemote.t);onRemote.t=setTimeout(scheduleRender,120)}}
@@ -580,7 +620,7 @@ function vDash(){
  const ms=monthStats(d.slice(0,7));
  const tot=as+un,pct=tot?Math.round(as/tot*100):100,C=2*Math.PI*52;
  return`<section class="hero">
-  <div class="hero-txt"><span class="eyebrow">✦ لوحة المتابعة · ${WD[dow(d)]}</span><h1>${holOn(d)&&!tot?'يوم إجازة: '+esc(holOn(d).name):tot?(un?'بقيت '+un+' '+(un===1?'حصة تحتاج':'حصص تحتاج')+' إلى بديلة':'كل حصص اليوم مغطّاة'):nAb?'لا حصص متأثرة اليوم':'لا غياب مسجّل اليوم'}</h1>
+  ${matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<div class="stars-in">${starsHTML(14,3,10)}</div>`}<div class="hero-txt"><span class="eyebrow">✦ لوحة المتابعة · ${WD[dow(d)]}</span><h1>${holOn(d)&&!tot?'يوم إجازة: '+esc(holOn(d).name):tot?(un?'بقيت '+un+' '+(un===1?'حصة تحتاج':'حصص تحتاج')+' إلى بديلة':'كل حصص اليوم مغطّاة'):nAb?'لا حصص متأثرة اليوم':'لا غياب مسجّل اليوم'}</h1>
    <p>${tot?`وُزّعت ${as} من ${tot} حصة متأثرة لـ ${nAb} ${nAb===1?'معلمة غائبة':'معلمات غائبات'}.`:'يومٌ هادئ حتى الآن. سجّلي أي غياب ليظهر هنا فورًا.'}</p>
    <div class="row" style="margin-top:16px">${admin()?`<a class="btn big glow" href="#absence">＋ تسجيل غياب</a><a class="btn big gold" href="#dist">توزيع الاحتياطي</a>`:''}${dateBtn('dd',d)}</div></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv" style="stroke-dasharray:${C};--off:${C*(1-pct/100)}"/></svg><div><b data-count="${pct}">${pct}</b><span>%</span><small>نسبة التغطية</small></div></div>
@@ -700,6 +740,20 @@ function notifyHTML(d){const subs=[...new Set(absOn(d).flatMap(a=>a.lessons.map(
  <div class="grid g3">${subs.map(t=>{const ph=normPhone(T(t)?.phone),n=subLessons(t,d).length;return`<div class="card wacard"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${esc(tName(t))}</b><div class="small muted">${n===1?'حصة واحدة':n+' حصص'} · ${ph?'<span dir="ltr">+'+ph+'</span>':'<span style="color:var(--bad)">لا يوجد رقم</span>'}</div></div><span class="wadot">${WA_ICON}</span></div>
   <div class="row" style="margin-top:10px;gap:6px"><a class="btn sm wa" href="${waLink(T(t)?.phone,subMsg(t,d))}" target="_blank" rel="noopener">${WA_ICON} إرسال</a><button class="btn sm ghost" data-cp="${t}">نسخ</button>${ph?'':`<button class="btn sm ghost" data-ph="${t}">إضافة رقم</button>`}</div></div>`}).join('')}
   <div class="card wacard grp"><b>رسالة المجموعة</b><div class="small muted">جدول احتياط اليوم كاملًا (${L.length} حصة)</div><div class="row" style="margin-top:10px;gap:6px"><a class="btn sm wa" href="${waLink('',dayMsg(d))}" target="_blank" rel="noopener">${WA_ICON} مشاركة</a><button class="btn sm ghost" id="cpDay">نسخ</button></div></div></div>`}
+
+/* زر واتساب العائم للتواصل */
+function fabRender(){let f=$('#fab');if(!f){f=document.createElement('div');f.id='fab';document.body.append(f)}
+ f.innerHTML=`<button class="fab-btn" id="fabB" aria-label="التواصل عبر واتساب" aria-expanded="false">${WA_ICON}<span class="fab-ping"></span></button>`;
+ $('#fabB').onclick=fabPanel}
+function fabPanel(){const c=normPhone(S.settings.contact),nm=S.settings.contactName||'إدارة المدرسة',ad=admin();
+ const o=modal(`<div class="fabp"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="wadot big">${WA_ICON}</span><div><h3 style="margin:0">التواصل عبر واتساب</h3><div class="small muted">رسالة جاهزة تفتح في واتساب، وتضغطين «إرسال».</div></div></div>
+ ${c?`<a class="fabrow" href="${waLink(c,'السلام عليكم، أتواصل معكم بخصوص منصة صومرة لإدارة الغياب وتوزيع الاحتياطي.')}" target="_blank" rel="noopener"><span class="av">${esc(nm.slice(0,1))}</span><div><b>${esc(nm)}</b><div class="small muted" dir="ltr">+${c}</div></div><span class="go">${WA_ICON}</span></a>`:`<p class="card warn small">لم يُحدَّد رقم التواصل بعد.${ad?' أضيفيه من <a href="#settings" id="toSet">الإعدادات</a>.':''}</p>`}
+ ${ad?`<h4 style="margin:14px 0 6px">مراسلة معلمة</h4><input id="fq" placeholder="ابحثي بالاسم…" autocomplete="off"><div class="list" id="fl" style="max-height:260px"></div>`:''}</div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" id="fX">إغلاق</button></div>`);
+ o.querySelector('#fX').onclick=close;o.querySelector('#toSet')&&(o.querySelector('#toSet').onclick=close);
+ const q=o.querySelector('#fq');if(q){const draw=()=>{const v=q.value.trim();const L=activeT().filter(t=>!v||t.name.includes(v)).sort((a,b)=>(!!b.phone-!!a.phone)||a.name.localeCompare(b.name,'ar')).slice(0,40);
+  o.querySelector('#fl').innerHTML=L.map(t=>t.phone?`<a class="fabrow sm" href="${waLink(t.phone,'السلام عليكم أستاذة '+t.name+'،\n')}" target="_blank" rel="noopener"><span class="av">${esc(t.name.slice(0,1))}</span><div><b>${esc(t.name)}</b><div class="small muted">${esc(t.spec)}</div></div><span class="go">${WA_ICON}</span></a>`:`<div class="fabrow sm off"><span class="av">${esc(t.name.slice(0,1))}</span><div><b>${esc(t.name)}</b><div class="small muted">لا يوجد رقم · أضيفيه من صفحة المعلمات</div></div></div>`).join('')||'<div class="empty">لا نتائج</div>'};q.oninput=draw;draw()}
+}
 
 /* ========== توزيع الاحتياطي ========== */
 let gridQ='';
@@ -1012,7 +1066,7 @@ function vHol(){const H=[...(S.holidays||[])].sort((a,b)=>a.from.localeCompare(b
  const next=H.find(h=>h.to>=today);const total=H.reduce((n,h)=>n+holDays(h),0);
  const e=holEdit||{from:today,to:today,name:'',kind:'official',est:false};
  return`<div class="ph"><div><h1>العطل والإجازات</h1><p>${H.length} مناسبة · ${total} يوم دراسي معطّل في 2027. لا يُسجَّل غياب في أيام الإجازات، وتظهر في كل التقاويم.</p></div></div>
- ${next?`<section class="hero holhero"><div class="hero-txt"><span class="eyebrow">✦ الإجازة القادمة</span><h1>${esc(next.name)}</h1><p>${fmtD(next.from)}${next.to!==next.from?' – '+fmtD(next.to):''}${next.est?' · تقديري':''}</p></div><div class="ring"><div><b>${Math.max(0,Math.round((dateOf(next.from)-dateOf(today))/864e5))}</b><small>${next.from<=today?'جارية الآن':'يومًا متبقيًا'}</small></div></div></section>`:''}
+ ${next?`<section class="hero holhero">${matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<div class="stars-in">${starsHTML(14,3,10)}</div>`}<div class="hero-txt"><span class="eyebrow">✦ الإجازة القادمة</span><h1>${esc(next.name)}</h1><p>${fmtD(next.from)}${next.to!==next.from?' – '+fmtD(next.to):''}${next.est?' · تقديري':''}</p></div><div class="ring"><div><b>${Math.max(0,Math.round((dateOf(next.from)-dateOf(today))/864e5))}</b><small>${next.from<=today?'جارية الآن':'يومًا متبقيًا'}</small></div></div></section>`:''}
  <div class="grid g2">
  <div class="card"><h3 style="margin-bottom:10px">قائمة 2027</h3>${H.length?H.map(h=>`<div class="holrow ${h.to<today?'past':''}"><div class="hd"><b>${dateOf(h.from).getDate()}</b><small>${MONTHS[dateOf(h.from).getMonth()]}</small></div><div style="flex:1"><b>${esc(h.name)}</b><div class="small muted">${fmtD(h.from)}${h.to!==h.from?' – '+fmtD(h.to):''} · ${holDays(h)} يوم دراسي</div><div class="row" style="gap:4px;margin-top:4px"><span class="chip ${h.kind==='school'?'c-gold':'c-hol'}">${h.kind==='school'?'إجازة مدرسية':'إجازة رسمية'}</span>${h.est?'<span class="chip c-mute">تقديري</span>':''}</div></div>${canHol()?`<div class="row" style="gap:6px"><button class="btn sm ghost" data-he="${h.id}">تعديل</button><button class="btn sm danger" data-hd="${h.id}">حذف</button></div>`:''}</div>`).join(''):'<div class="empty">لا توجد إجازات مسجّلة.</div>'}</div>
  <div class="card" style="align-self:start"><h3>${holEdit?'تعديل إجازة':'إضافة إجازة أو عطلة'}</h3>${canHol()?`<p class="lead">مثل إجازة منتصف العام، أو يوم تعطيل طارئ، أو تعديل موعد عيد بعد الإعلان الرسمي.</p>
@@ -1063,7 +1117,11 @@ function vSettings(){return`<div class="ph"><div><h1>الإعدادات والف
  <div class="card"><h3>تصدير البيانات واستيرادها</h3><p class="lead">احفظي نسخة احتياطية كاملة (الأسماء والجداول وسجلات الغياب والنقاط والإعدادات) في ملف، ثم استعيديها على جهاز آخر أو بعد مسح المتصفح.</p>
   <div class="row"><button class="btn" id="bkOut">تصدير نسخة احتياطية (JSON)</button><button class="btn gold" id="bkIn">استيراد نسخة احتياطية</button><button class="btn ghost" id="bkXl">تصدير كل البيانات إلى Excel</button></div>
   <p class="small muted" id="bkInfo">آخر حفظ محلي: ${S.absences.length} سجل غياب · ${activeT().length} معلمة.</p></div>
- <div class="card"><h3>تثبيت التطبيق</h3><div id="inst"><p class="lead">جارٍ التحقق…</p></div></div>
+ <div class="card"><h3>📲 تثبيت التطبيق</h3><div id="inst"><p class="lead">جارٍ التحقق…</p></div></div>
+ <div class="card"><h3>💬 التواصل عبر واتساب</h3><p class="lead">رقم يظهر في زر واتساب العائم أسفل الشاشة لكل من يستخدم المنصة (مثل إدارة المدرسة أو المشرفة المسؤولة).</p>
+  <div class="grid" style="gap:10px"><label class="f">اسم جهة التواصل<input id="ctN" value="${esc(S.settings.contactName||'')}" placeholder="مثال: إدارة مدرسة صومرة" ${CLOUD.on&&CLOUD.role!=='admin'?'disabled':''}></label>
+  <label class="f">رقم الواتساب<input id="ctP" type="tel" dir="ltr" inputmode="tel" value="${esc(S.settings.contact||'')}" placeholder="9xxxxxxx" ${CLOUD.on&&CLOUD.role!=='admin'?'disabled':''}></label>
+  ${CLOUD.on&&CLOUD.role!=='admin'?'<p class="small muted">يغيّره مدير النظام فقط.</p>':'<button class="btn" id="ctS">حفظ رقم التواصل</button>'}</div></div>
 ${CLOUD.on?`<div class="card"><h3>الاتصال والمزامنة</h3><p class="lead">متصلة بـ Firebase${FB_CFG?.projectId?' · المشروع: '+esc(FB_CFG.projectId):''}. أي تعديل يظهر فورًا على أجهزة المشرفات الأخريات.</p><p class="small">الحساب: <b>${esc(CLOUD.user?.email)}</b> · الدور: ${{admin:'مدير النظام',supervisor:'مشرفة'}[CLOUD.role]}</p>${CLOUD.role==='admin'?'<button class="btn ghost" id="upAgain">رفع كل بيانات هذا الجهاز إلى السحابة</button>':''}</div>`:`
  <div class="card"><h3>البيانات</h3><p class="lead">إعادة الضبط تحذف سجلات الغياب وتعيد الأسماء والجداول المستوردة من ملفاتك.</p><button class="btn danger" id="rst">إعادة ضبط المعاينة</button></div>`}</div>
  <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3>اختبار القبول الآلي</h3><button class="btn" id="run">تشغيل الاختبار</button></div><p class="lead">يشغّل الرحلة الكاملة على نسخة مؤقتة دون المساس ببياناتك: غياب بحصتين، نقطة مفقود، تكليف لاحق ونقطة إضافي، إعادة الحفظ، تغيير البديلة، إلغاء التكليف، الأولوية، التعارض، ومنع ثلاث حصص متتالية.</p><div id="res"></div></div>`}
@@ -1079,19 +1137,29 @@ B.settings=()=>{
    const keepRev=S.rev||0;S={...d,rev:keepRev,settings:{visitor:true,pal:'emerald',mode:'auto',...d.settings}};save();applyTheme();toast('استُعيدت النسخة الاحتياطية');render()}
   catch(e){toast('تعذّر الاستيراد: '+e.message,1)}};i.click()};
  installUI();
+ $('#ctS')&&($('#ctS').onclick=()=>{const ph=$('#ctP').value.trim();if(ph&&!normPhone(ph))return toast('رقم غير صحيح: اكتبي 8 أرقام عمانية أو الرقم الدولي كاملًا',1);S.settings.contact=ph;S.settings.contactName=$('#ctN').value.trim();save();fabRender();toast('حُفظ رقم التواصل')});
  $$('[data-sp]').forEach(b=>b.onclick=()=>{S.settings.pal=b.dataset.sp;save();applyTheme();render()});
  $$('[data-sm]').forEach(b=>b.onclick=()=>{S.settings.mode=b.dataset.sm;save();applyTheme();render()});
  $('#upAgain')&&($('#upAgain').onclick=async()=>{if(await ask('كتابة كل البيانات الظاهرة على هذا الجهاز في السحابة؟ يُستخدم بعد استيراد نسخة احتياطية.','رفع')){await syncAll(true);for(const mo of new Set(S.absences.map(a=>a.date.slice(0,7))))await putSummary(mo);toast('اكتمل الرفع')}});
  $('#rst')&&($('#rst').onclick=async()=>{if(await ask('حذف كل سجلات الغياب وإعادة البيانات الأصلية؟','إعادة الضبط',1)){const st=S.settings;S=fresh();S.settings={...S.settings,pal:st.pal,mode:st.mode,greetName:st.greetName};save();toast('أُعيد الضبط');render()}});
  $('#run').onclick=()=>{$('#res').innerHTML=runTests().map(r=>`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span class="chip ${r[1]?'c-ok':'c-bad'}">${r[1]?'✓ نجح':'✗ فشل'}</span><span>${esc(r[0])}</span></div>`).join('')};
 };
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installUI()});
+addEventListener('appinstalled',()=>{deferredPrompt=null;toast('🎉 ثُبّتت المنصة كتطبيق');installUI()});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function installUI(){const el=$('#inst');if(!el)return;
- const guide=`<p class="lead">لاستخدام المنصة كتطبيق مستقل:</p><ul class="small" style="margin:0;padding-inline-start:20px;line-height:1.9"><li><b>على الحاسوب:</b> افتحي المنصة من تطبيق Claude لسطح المكتب، ثم اضغطي «تثبيت» هنا ليظهر لها أيقونة ونافذة خاصة.</li><li><b>على الآيفون:</b> افتحي رابط المنصة في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li><b>على أندرويد:</b> افتحي الرابط في Chrome ← القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية».</li></ul><p class="small muted">البيانات تُحفظ في كل جهاز على حدة؛ استخدمي التصدير والاستيراد لنقلها بين الأجهزة.</p>`;
+ const head=`<div class="row" style="gap:14px;flex-wrap:nowrap;margin-bottom:12px"><img src="${APPLOGO}" alt="" style="width:64px;height:64px;filter:drop-shadow(0 6px 14px #0003)"><div><b>منصة صومرة</b><div class="small muted">تطبيق بأيقونة خاصة يفتح في نافذة مستقلة، دون شريط المتصفح.</div></div></div>`;
+ if(isStandalone()){el.innerHTML=head+`<p class="lead"><span class="chip c-ok">✓ مثبّت</span> أنتِ تستخدمين المنصة كتطبيق الآن.</p>`;return}
+ if(deferredPrompt){el.innerHTML=head+`<button class="btn big glowbtn" id="instB">⬇ تثبيت التطبيق</button><p class="small muted" style="margin-top:8px">ستظهر نافذة تأكيد من المتصفح، اضغطي «تثبيت».</p>`;
+  $('#instB').onclick=async()=>{const p=deferredPrompt;if(!p)return;p.prompt();const r=await p.userChoice.catch(()=>null);deferredPrompt=null;if(r&&r.outcome==='accepted')toast('جارٍ التثبيت…');installUI()};return}
  try{const d=await window.claude?.use?.('desktop');const st=d?.install?await d.install.state():null;
-  if(st==='available'){el.innerHTML=`<p class="lead">ثبّتي المنصة كتطبيق على هذا الحاسوب بأيقونة ونافذة خاصة.</p><button class="btn" id="instB">⬇ تثبيت التطبيق</button>`+guide;$('#instB').onclick=async()=>{try{await d.install.request();toast('بدأ التثبيت');installUI()}catch(e){toast('لم يكتمل التثبيت',1)}};return}
-  if(st==='installed'){el.innerHTML=`<p class="lead"><span class="chip c-ok">✓ مثبّت</span> المنصة مثبّتة على هذا الحاسوب.</p>${d.install.open?'<button class="btn ghost" id="instO">فتح التطبيق</button>':''}`;$('#instO')&&($('#instO').onclick=()=>d.install.open());return}
+  if(st==='available'){el.innerHTML=head+`<button class="btn big glowbtn" id="instB">⬇ تثبيت التطبيق على الحاسوب</button>`;$('#instB').onclick=async()=>{try{await d.install.request();toast('بدأ التثبيت');installUI()}catch(e){toast('لم يكتمل التثبيت',1)}};return}
+  if(st==='installed'){el.innerHTML=head+`<p class="lead"><span class="chip c-ok">✓ مثبّت</span> المنصة مثبّتة على هذا الحاسوب.</p>${d.install.open?'<button class="btn ghost" id="instO">فتح التطبيق</button>':''}`;$('#instO')&&($('#instO').onclick=()=>d.install.open());return}
  }catch(e){}
- el.innerHTML=guide}
+ el.innerHTML=head+(isIOS()?`<div class="steps"><div><b>1</b><span>افتحي رابط المنصة في <b>Safari</b></span></div><div><b>2</b><span>اضغطي زر المشاركة <span class="kbd">⬆︎</span> أسفل الشاشة</span></div><div><b>3</b><span>اختاري <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة»</span></div></div>`:
+  `<div class="steps"><div><b>1</b><span>افتحي رابط المنصة في <b>Chrome</b> أو <b>Edge</b> (على الحاسوب أو أندرويد)</span></div><div><b>2</b><span>اضغطي أيقونة التثبيت <span class="kbd">⊕</span> في شريط العنوان، أو القائمة <span class="kbd">⋮</span> ← <b>«تثبيت التطبيق»</b></span></div><div><b>3</b><span>تظهر أيقونة «منصة صومرة» على سطح المكتب أو الشاشة الرئيسية</span></div></div><p class="small muted" style="margin-top:8px">إذا ظهر زر «تثبيت التطبيق» هنا مباشرة فاضغطيه. في معاينة Claude يُثبَّت التطبيق من تطبيق Claude لسطح المكتب.</p>`)}
 function runTests(){
  const keep=S,R=[];const ok=(n,c)=>R.push([n,!!c]);
  S=JSON.parse(JSON.stringify(keep));S.absences=[];const _save=save;save=()=>{};
@@ -1138,8 +1206,14 @@ if(!S.versions?.length){S=fresh()}
 S.workDate=clamp27(S.workDate||'2027-01-03');
 S.settings={visitor:true,pal:'emerald',mode:'auto',greetName:'ملاك',...S.settings};
 applyTheme();
+const starsHTML=(n,minS,maxS)=>Array.from({length:n},(_,i)=>{const big=i%6===0,sz=big?maxS:minS+Math.random()*(maxS-minS)/2;return`<i class="st" style="top:${Math.random()*100}%;left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${2.2+Math.random()*3.4}s;animation-delay:${-Math.random()*6}s"></i>`}).join('');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const sb=document.createElement('div');sb.className='stars-in';sb.innerHTML=starsHTML(16,3,9);document.getElementById('side').prepend(sb)}
+{const sky=document.getElementById('skyBg');if(sky&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=n=>Math.random()*n;
+ sky.innerHTML=Array.from({length:34},(_,i)=>{const big=i%6===0,sz=big?11+r(4):4+r(5);return`<i class="st${big?' big':''}" style="top:${r(100)}%;left:${r(100)}%;width:${sz}px;height:${sz}px;animation-duration:${2.4+r(3.6)}s;animation-delay:${-r(6)}s"></i>`}).join('')+
+ Array.from({length:3},(_,i)=>`<b class="shoot" style="top:${8+r(40)}%;left:${30+r(60)}%;animation-delay:${4+i*7+r(4)}s"></b>`).join('')+'<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>'}}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__somrah={runTests:()=>runTests(),get S(){return S},get CLOUD(){return CLOUD}};
-render();
+render();fabRender();
 if(CLOUD.on)cloudStart();
 }
 </script>

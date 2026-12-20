@@ -116,6 +116,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
 tr.flash td{animation:flash 1.6s ease-out}
 .tt td.ed{cursor:pointer;transition:transform .12s,outline .12s}.tt td.ed:hover{outline:2px solid var(--gold);transform:scale(1.04)}
 .tt{border-collapse:separate;border-spacing:3px;font-size:13px}.tt td,.tt th{border:0;padding:4px;text-align:center}
+.dsub{display:inline-flex;align-items:center;gap:5px;margin-top:4px;border:1.5px solid var(--gd);background:color-mix(in srgb,var(--gd) 16%,transparent);color:var(--ink,inherit);border-radius:999px;padding:2px 10px;font:700 12.5px/1.6 inherit;font-family:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}.dsub:hover{transform:translateY(-1px);box-shadow:0 3px 10px color-mix(in srgb,var(--gd) 35%,transparent)}.dsub i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gd);color:#fff;font-size:11px}
 .tt td.c{background:var(--okbg);border-radius:6px;min-width:64px}.tt td.s{background:var(--goldbg);border-radius:6px}.tt td.a{background:var(--badbg);border-radius:6px}.tt td.e{background:var(--bg);border-radius:6px}
 .list{max-height:260px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:4px}
 .list button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:var(--card);padding:10px 12px;text-align:start;cursor:pointer;min-height:44px}
@@ -923,17 +924,23 @@ function vDist(){
  <div class="row noprint" style="margin-bottom:8px"><input id="gq" placeholder="تصفية بالاسم أو التخصص" value="${esc(gridQ)}" style="max-width:340px"></div>
  <div class="card scroll" id="grid">${gridHTML(d)}</div>`;
 }
+function subInfoDlg(tid,d){const L=subLessons(tid,d);const ph=T(tid)?.phone;
+ modal(`<h3>✓ ${esc(tName(tid))} موزعة احتياط</h3><p class="small muted">${fmtD(d)} · ${L.length===1?'حصة واحدة':L.length===2?'حصتان':L.length+' حصص'}</p>
+ <table class="stack" style="margin-top:10px"><thead><tr><th>الحصة</th><th>الصف/الشعبة</th><th>المادة</th><th>بدلًا من</th></tr></thead><tbody>${L.map(({a,l})=>`<tr><td><b>${l.p}</b></td><td>${cls(l.g,l.c)}</td><td>${esc(l.s)}</td><td>${esc(tName(a.tid))}</td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:16px">${ph?`<a class="btn" href="${waLink(ph,subMsg(tid,d))}" target="_blank" rel="noopener">تبليغها عبر واتساب</a>`:'<span class="small muted">لا يوجد رقم هاتف لها</span>'}<button class="btn ghost" id="dsx">إغلاق</button></div>`);
+ $('#dsx').onclick=close}
+function bindDsub(){$$('.dsub').forEach(b=>b.onclick=()=>subInfoDlg(b.dataset.t,S.workDate))}
 function gridHTML(d){
  if(dayIdx(d)<0)return'<div class="empty">عطلة نهاية الأسبوع.</div>';
  const absent=new Set(absOn(d).map(a=>a.tid));
  const ts=activeT().filter(t=>!gridQ||t.name.includes(gridQ)||t.spec.includes(gridQ));
  return`<table class="tt"><thead><tr><th style="text-align:start">المعلمة</th>${[1,2,3,4,5,6,7,8].map(p=>`<th>${p}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${ts.map(t=>{const b=baseLessons(t.id,d),s=subsOn(t.id,d);
- return`<tr><td style="text-align:start;white-space:nowrap"><b>${esc(t.name)}</b><div class="small muted">${esc(t.spec)}</div></td>${[1,2,3,4,5,6,7,8].map(p=>{const e=b.find(x=>x[2]===p),x=s.find(y=>y.p===p);
+ return`<tr><td style="text-align:start;white-space:nowrap"><b>${esc(t.name)}</b><div class="small muted">${esc(t.spec)}</div>${s.length&&!absent.has(t.id)?`<button class="dsub" data-t="${t.id}" title="عرض حصص الاحتياط"><i>✓</i>موزعة · ${s.length} احتياط</button>`:''}</td>${[1,2,3,4,5,6,7,8].map(p=>{const e=b.find(x=>x[2]===p),x=s.find(y=>y.p===p);
  if(absent.has(t.id))return`<td class="a">${e?'غائبة':''}</td>`;if(x)return`<td class="s">احتياط<br>${cls(x.g,x.c)}</td>`;if(e)return`<td class="c">${cls(e[4],e[5])}</td>`;return'<td class="e"></td>'}).join('')}<td>${absent.has(t.id)?'<span class="chip c-bad">غائبة</span>':b.length+' + '+s.length}</td></tr>`}).join('')}</tbody></table>`;
 }
 B.dist=()=>{
  $('#dd').onclick=()=>calPick(S.workDate,d=>{S.workDate=d;save();render()});
- $('#gq').oninput=e=>{gridQ=e.target.value.trim();$('#grid').innerHTML=gridHTML(S.workDate)};
+ $('#gq').oninput=e=>{gridQ=e.target.value.trim();$('#grid').innerHTML=gridHTML(S.workDate);bindDsub()};bindDsub();
  $$('.st').forEach(b=>b.onclick=()=>assignDlg(b.dataset.a,b.dataset.l));
  $('#apAll')&&($('#apAll').onclick=async()=>{const ds=absOn(S.workDate).filter(a=>a.status==='draft');const u=ds.reduce((n,a)=>n+a.lessons.filter(l=>!l.sub).length,0);
   if(await ask('اعتماد '+ds.length+' سجل. '+(u?u+' حصة غير موزعة ستُسجَّل لها نقطة «مفقود».':'جميع الحصص موزعة.'))){const r=await dayTx(S.workDate,()=>absOn(S.workDate).filter(a=>a.status==='draft').forEach(approveAbs));if(!r.ok)return toast(r.err,1);toast('اعتُمدت السجلات');render()}});
